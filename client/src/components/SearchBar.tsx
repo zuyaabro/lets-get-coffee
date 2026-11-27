@@ -1,8 +1,12 @@
 import { useState } from "react";
-import { cafes } from "../data/cafes";
 import CafeCard from "./CafeCard";
+import type { Cafe } from "../types/Cafe";
 
-function SearchBar() {
+type SearchBarProps = {
+  cafes: Cafe[];
+};
+
+function SearchBar({ cafes }: SearchBarProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const search = searchTerm.toLowerCase();
   const filteredCafes = cafes.filter((cafe) => {

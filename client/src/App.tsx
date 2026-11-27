@@ -2,14 +2,30 @@ import "./App.css";
 import { Routes, Route } from "react-router";
 import Hero from "./components/Hero";
 import Navbar from "./components/NavBar";
-import SearchBar from "./components/SearchBar";
 import CafeDetail from "./pages/CafeDetail";
 import CafeList from "./pages/CafeList";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import UserProfile from "./pages/UserProfile";
+import { useEffect } from "react";
 
 function App() {
+  useEffect(() => {
+    const fetchMessage = async () => {
+      try {
+        const response = await fetch("http://localhost:3000/api/hello");
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch message");
+        }
+        const data = await response.json();
+        console.log(data);
+      } catch (error) {
+        console.error("Error fetching message:", error);
+      }
+    };
+    fetchMessage();
+  }, []);
   return (
     <div>
       <Navbar />
@@ -19,7 +35,6 @@ function App() {
           element={
             <>
               <Hero />
-              <SearchBar />
             </>
           }
         />
