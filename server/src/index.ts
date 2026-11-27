@@ -238,6 +238,35 @@ app.post("/api/auth/logout", (req, res) => {
   });
 });
 
+app.get("/api/users/:id", async (req, res) => {
+  const { id } = req.params;
+  const userId = Number(id);
+
+  if (!Number.isInteger(userId) || userId <= 0) {
+    return res.status(400).json({
+      error: "Invalid user ID",
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      "SELECT id, username, bio, profile_picture_url, created_at FROM users WHERE id = $1",
+      [userId],
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "User not found",
+      });
+    }
+
+    return res.status(200).json(result.rows[0]);
+  } catch (error) {
+    console.error("Error fetching user profile:", error);
+    return res.status(500).json({ error: "Failed to fetch user profile" });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
