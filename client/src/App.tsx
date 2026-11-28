@@ -6,8 +6,8 @@ import CafeDetail from "./pages/CafeDetail";
 import CafeList from "./pages/CafeList";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
-import UserProfile from "./pages/UserProfile";
 import { useEffect } from "react";
+import { UserProfileWithKey } from "./pages/UserProfile";
 
 function App() {
   useEffect(() => {
@@ -42,7 +42,7 @@ function App() {
         <Route path="/cafes" element={<CafeList />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-        <Route path="/users/:id" element={<UserProfile />} />
+        <Route path="/users/:id" element={<UserProfileWithKey />} />
       </Routes>
     </div>
   );

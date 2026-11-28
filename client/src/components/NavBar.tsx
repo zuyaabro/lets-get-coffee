@@ -3,7 +3,7 @@ import { useAuth } from "../context/useAuth";
 import { useState } from "react";
 
 function NavBar() {
-  const { isLoggedIn, setIsLoggedIn, authLoading } = useAuth();
+  const { isLoggedIn, setIsLoggedIn, authLoading, setUserId } = useAuth();
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const handleLogout = async () => {
     setLogoutError(null);
@@ -15,6 +15,7 @@ function NavBar() {
 
       if (response.ok) {
         setIsLoggedIn(false);
+        setUserId(null); //clear user's ID
       } else {
         setLogoutError("Unable to log out. Please try again.");
       }

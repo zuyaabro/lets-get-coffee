@@ -267,6 +267,62 @@ app.get("/api/users/:id", async (req, res) => {
   }
 });
 
+app.patch("/api/users/:id", async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({
+      error: "Not Authenticated",
+    });
+  }
+
+  const { id } = req.params;
+  const userId = Number(id);
+
+  if (!Number.isInteger(userId) || userId <= 0) {
+    return res.status(400).json({
+      error: "Invalid user ID",
+    });
+  }
+
+  if (userId !== req.session.userId) {
+    return res.status(403).json({
+      error: "You can only edit your own profile",
+    });
+  }
+
+  const { bio } = req.body;
+
+  if (typeof bio !== "string") {
+    return res.status(400).json({
+      error: "Bio must be a string",
+    });
+  }
+
+  if (bio.length > 500) {
+    return res.status(400).json({
+      error: "Bio must be 500 characters or less",
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      "UPDATE users SET bio = $1 WHERE id = $2 RETURNING id, username, bio, profile_picture_url, created_at",
+      [bio, userId],
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "User not found",
+      });
+    }
+
+    return res.status(200).json(result.rows[0]);
+  } catch (error) {
+    console.error("Error updating user profile:", error);
+    return res.status(500).json({
+      error: "Failed to update user profile",
+    });
+  }
+});
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });

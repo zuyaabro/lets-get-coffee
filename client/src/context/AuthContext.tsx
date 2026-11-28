@@ -4,6 +4,7 @@ import { AuthContext } from "./AuthContextValue";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userId, setUserId] = useState<number | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
@@ -14,8 +15,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
 
         setIsLoggedIn(response.ok);
+        if (response.ok) {
+          const data = await response.json();
+          setUserId(data.userId);
+        } else {
+          setUserId(null);
+        }
       } catch {
         setIsLoggedIn(false);
+        setUserId(null);
       } finally {
         setAuthLoading(false);
       }
@@ -25,7 +33,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ isLoggedIn, setIsLoggedIn, authLoading }}>
+    <AuthContext.Provider
+      value={{ isLoggedIn, setIsLoggedIn, authLoading, userId, setUserId }}
+    >
       {children}
     </AuthContext.Provider>
   );

@@ -9,7 +9,7 @@ function Login() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const { setIsLoggedIn } = useAuth();
+  const { setIsLoggedIn, setUserId } = useAuth();
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -39,6 +39,7 @@ function Login() {
 
       setSuccess(data.message);
       setIsLoggedIn(true);
+      setUserId(data.user.id);
     } catch {
       setError("Unable to connect. Please try again");
     } finally {
