@@ -6,6 +6,10 @@ import argon2 from "argon2";
 import { DatabaseError } from "pg";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
+import upload from "./upload.js";
+import multer from "multer";
+import cloudinary from "./cloudinary.js";
+import { fileTypeFromBuffer } from "file-type";
 
 const app = express();
 const sessionSecret = process.env.SESSION_SECRET;
@@ -323,6 +327,172 @@ app.patch("/api/users/:id", async (req, res) => {
     });
   }
 });
+
+app.patch(
+  "/api/users/:id/profile-picture",
+  (req, res, next) => {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "You must be logged in to update your profile picture",
+      });
+    }
+
+    const { id } = req.params;
+    const userId = Number(id);
+
+    if (!Number.isInteger(userId) || userId <= 0) {
+      return res.status(400).json({
+        error: "Invalid user ID",
+      });
+    }
+
+    if (userId !== req.session.userId) {
+      return res.status(403).json({
+        error: "You can only update your own profile picture",
+      });
+    }
+
+    next();
+  },
+  upload.single("image"),
+  async (req, res) => {
+    let uploadedPublicId: string | null = null;
+    if (!req.file) {
+      return res.status(400).json({
+        error: "Please upload a profile picture",
+      });
+    }
+    try {
+      const detectedType = await fileTypeFromBuffer(req.file.buffer);
+
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+      if (!detectedType || !allowedTypes.includes(detectedType.mime)) {
+        return res.status(400).json({
+          error: "Invalid image. Only JPEG, PNG, and WebP are allowed.",
+        });
+      }
+
+      const existingUser = await pool.query(
+        "SELECT profile_picture_url, profile_picture_public_id FROM users WHERE id = $1",
+        [Number(req.params.id)],
+      );
+
+      if (existingUser.rows.length === 0) {
+        return res.status(404).json({
+          error: "User not found",
+        });
+      }
+
+      const oldPublicId = existingUser.rows[0].profile_picture_public_id;
+
+      const imageBuffer = req.file.buffer;
+
+      const uploadResult = await new Promise<{
+        secure_url: string;
+        public_id: string;
+      }>((resolve, reject) => {
+        const uploadStream = cloudinary.uploader.upload_stream(
+          { folder: "coffee-blog/profile-pictures" },
+          (error, result) => {
+            if (error) {
+              return reject(error);
+            }
+
+            if (!result) {
+              return reject(new Error("Cloudinary returned no result"));
+            }
+
+            resolve({
+              secure_url: result.secure_url,
+              public_id: result.public_id,
+            });
+          },
+        );
+
+        uploadStream.end(imageBuffer);
+      });
+
+      uploadedPublicId = uploadResult.public_id;
+      const imageUrl = uploadResult.secure_url;
+
+      const { id } = req.params;
+      const userId = Number(id);
+
+      const result = await pool.query(
+        `UPDATE users SET profile_picture_url = $1, profile_picture_public_id = $2 WHERE id = $3 RETURNING id, username, bio, profile_picture_url, created_at`,
+        [imageUrl, uploadResult.public_id, userId],
+      );
+
+      if (result.rows.length === 0) {
+        if (uploadedPublicId) {
+          await cloudinary.uploader.destroy(uploadedPublicId);
+          uploadedPublicId = null;
+        }
+        return res.status(404).json({
+          error: "User not found",
+        });
+      }
+
+      uploadedPublicId = null;
+
+      if (oldPublicId && oldPublicId !== uploadResult.public_id) {
+        try {
+          await cloudinary.uploader.destroy(oldPublicId);
+        } catch (cleanupError) {
+          console.error(
+            "Failed to delete previous profile picture:",
+            cleanupError,
+          );
+        }
+      }
+      return res.status(200).json(result.rows[0]);
+    } catch (error) {
+      if (uploadedPublicId) {
+        try {
+          await cloudinary.uploader.destroy(uploadedPublicId);
+        } catch (cleanupError) {
+          console.error("Failed to clean up Cloudinary image:", cleanupError);
+        }
+      }
+      console.error("Error processing profile picture:", error);
+
+      return res.status(500).json({
+        error: "Failed to process profile picture",
+      });
+    }
+  },
+);
+
+app.use(
+  (
+    error: unknown,
+    _req: express.Request,
+    res: express.Response,
+    next: express.NextFunction,
+  ) => {
+    if (error instanceof multer.MulterError) {
+      if (error.code === "LIMIT_FILE_SIZE") {
+        return res.status(413).json({
+          error: "Profile pictures must be 5 MB or smaller",
+        });
+      }
+    }
+
+    if (
+      error instanceof Error &&
+      error.message ===
+        "Invalid file type. Only JPEG, PNG, and WEBP are allowed."
+    ) {
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+
+    next(error);
+  },
+);
+
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });

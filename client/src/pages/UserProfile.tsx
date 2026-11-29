@@ -13,6 +13,9 @@ function UserProfile() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const { userId } = useAuth(); //authenticated user's ID
   const [isSaving, setIsSaving] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const isOwner = userId !== null && userId === Number(id);
 
@@ -83,6 +86,44 @@ function UserProfile() {
     }
   };
 
+  const handleImageUpload = async () => {
+    if (!selectedImage) {
+      return;
+    }
+
+    setUploadError(null);
+
+    setIsUploading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("image", selectedImage);
+
+      const response = await fetch(
+        `http://localhost:3000/api/users/${id}/profile-picture`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          body: formData,
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setUploadError(data.error ?? "Unable to upload profile picture.");
+        return;
+      }
+
+      setUser(data);
+      setSelectedImage(null);
+    } catch (error) {
+      console.error("Profile picture upload failed:", error);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   if (loading) {
     return <p>Loading profile...</p>;
   }
@@ -112,6 +153,44 @@ function UserProfile() {
           Edit Profile
         </button>
       )}
+      {isOwner && (
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(event) => {
+            const file = event.target.files?.[0] ?? null;
+
+            const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+            if (file && !allowedTypes.includes(file.type)) {
+              alert("Only JPEG, PNG, and WebP images are allowed.");
+              setSelectedImage(null);
+              event.target.value = "";
+              return;
+            }
+
+            if (file && file.size > 5 * 1024 * 1024) {
+              alert("Profile pictures must be 5 MB or smaller.");
+              setSelectedImage(null);
+              event.target.value = "";
+              return;
+            }
+
+            setSelectedImage(file);
+          }}
+        />
+      )}
+      {isOwner && selectedImage && <p>Selected image: {selectedImage.name}</p>}
+      {isOwner && (
+        <button
+          type="button"
+          onClick={handleImageUpload}
+          disabled={!selectedImage || isUploading}
+        >
+          {isUploading ? "Uploading..." : "Upload Picture"}
+        </button>
+      )}
+      {isOwner && uploadError && <p role="alert">{uploadError}</p>}
       {isOwner && isEditing && (
         <button
           type="button"
