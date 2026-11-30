@@ -52,6 +52,161 @@ app.get("/api/hello", (req, res) => {
   res.json({ message: "Hello from the coffee blog backend!" });
 });
 
+app.get("/api/cafes/search", async (req, res) => {
+  const { q } = req.query;
+
+  if (typeof q !== "string" || !q.trim()) {
+    return res.status(400).json({
+      error: "A cafe search term is required",
+    });
+  }
+
+  const searchTerm = q.trim();
+
+  const apiKey = process.env.GEOAPIFY_API_KEY;
+
+  if (!apiKey) {
+    return res.status(500).json({
+      error: "Cafe search is not configured",
+    });
+  }
+
+  const geoapifyUrl = new URL("https://api.geoapify.com/v2/places");
+
+  geoapifyUrl.searchParams.set("categories", "catering.cafe");
+  geoapifyUrl.searchParams.set("name", searchTerm);
+  geoapifyUrl.searchParams.set("limit", "5");
+
+  geoapifyUrl.searchParams.set("filter", "circle:-79.3832,43.6532,10000");
+
+  geoapifyUrl.searchParams.set("apiKey", apiKey);
+
+  try {
+    const response = await fetch(geoapifyUrl);
+
+    if (!response.ok) {
+      return res.status(502).json({
+        error: "Unable to search cafes right now",
+      });
+    }
+
+    const data = await response.json();
+
+    const features = data.features;
+
+    if (!Array.isArray(features)) {
+      return res.status(502).json({
+        error: "Invalid response from cafe search service",
+      });
+    }
+
+    const cafes = features.map(
+      (feature: {
+        properties: {
+          name?: string;
+          city?: string;
+          formatted?: string;
+          place_id?: string;
+        };
+      }) => {
+        return {
+          name: feature.properties.name,
+          city: feature.properties.city,
+          address: feature.properties.formatted,
+          placeId: feature.properties.place_id,
+        };
+      },
+    );
+
+    const validCafes = cafes.filter(
+      (cafe) =>
+        typeof cafe.name === "string" &&
+        cafe.name.trim().length > 0 &&
+        typeof cafe.city === "string" &&
+        cafe.city.trim().length > 0 &&
+        typeof cafe.placeId === "string" &&
+        cafe.placeId.trim().length > 0,
+    );
+
+    return res.status(200).json(validCafes);
+  } catch (error) {
+    console.error("Geoapify search failed:", error);
+
+    return res.status(502).json({
+      error: "Unable to search cafes right now",
+    });
+  }
+});
+
+app.post("/api/cafes", async (req, res) => {
+  const { name, city, address, placeId } = req.body;
+
+  if (
+    typeof name !== "string" ||
+    !name.trim() ||
+    typeof city !== "string" ||
+    !city.trim() ||
+    typeof placeId !== "string" ||
+    !placeId.trim()
+  ) {
+    return res.status(400).json({
+      error: "Valid café name, city, and place ID are required",
+    });
+  }
+
+  if (address !== undefined && typeof address !== "string") {
+    return res.status(400).json({
+      error: "Café address must be a string",
+    });
+  }
+
+  const cleanName = name.trim();
+  const cleanCity = city.trim();
+  const cleanPlaceId = placeId.trim();
+  const cleanAddress = address?.trim() || null;
+
+  try {
+    const existingCafe = await pool.query(
+      "SELECT id FROM cafes WHERE geoapify_place_id = $1",
+      [cleanPlaceId],
+    );
+
+    if (existingCafe.rows.length > 0) {
+      return res.status(200).json({
+        id: existingCafe.rows[0].id,
+        alreadyExists: true,
+      });
+    }
+
+    const newCafe = await pool.query(
+      `INSERT INTO cafes (name, city, address, geoapify_place_id)
+      VALUES ($1, $2, $3, $4)
+      RETURNING id`,
+      [cleanName, cleanCity, cleanAddress, cleanPlaceId],
+    );
+
+    return res.status(201).json({
+      id: newCafe.rows[0].id,
+      alreadyExists: false,
+    });
+  } catch (error) {
+    if (
+      error !== null &&
+      typeof error === "object" &&
+      "code" in error &&
+      error.code === "23505"
+    ) {
+      return res.status(409).json({
+        error: "This café already exists",
+      });
+    }
+    console.error("Error checking existing cafe:", error);
+    return res.status(500).json({
+      error: "Unable to add cafe right now",
+    });
+  }
+});
+
 app.get("/api/cafes", async (req, res) => {
   try {
     const result = await pool.query("SELECT * FROM cafes");
