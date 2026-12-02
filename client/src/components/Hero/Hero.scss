@@ -1,0 +1,166 @@
+@use "../../styles/partials/mixins" as *;
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 70vh;
+  padding: 4rem 5%;
+  box-sizing: border-box;
+
+  // Mobile
+  @include mobile {
+    flex-direction: column;
+    padding: 2rem 5%;
+  }
+
+  // Desktop
+  @include desktop {
+    flex-direction: row;
+    padding: 4rem 5%;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__illustration {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+
+  &__frames {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    transform: translateX(-120px);
+
+    @include mobile {
+      transform: none;
+      justify-content: center;
+      gap: 0.5rem;
+
+      .hero__frame-container,
+      .hero__frame-second,
+      .hero__frame-third {
+        width: 30%;
+      }
+    }
+  }
+
+  &__title {
+    font-family: "Matcha Style", sans-serif;
+    font-size: clamp(4rem, 7vw, 7rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-align: left;
+    margin: 0;
+
+    span {
+      display: block;
+      color: #cb603a;
+    }
+  }
+  &__description {
+    font-family: "Sono";
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: #4d352b;
+    text-align: left;
+    margin-top: 1.5rem;
+    max-width: 400px;
+  }
+
+  &__frame-container {
+    position: relative;
+    width: 35%;
+    flex-shrink: 0;
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  &__coffee-bean {
+    position: absolute;
+
+    width: 55%;
+    height: auto;
+
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    z-index: 3;
+    transition: transform 0.3s ease;
+
+    &:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+  }
+
+  &__frame {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  &__circle-frame {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  &__frame-second {
+    position: relative;
+    width: 35%;
+    flex-shrink: 0;
+  }
+
+  &__moka-pot {
+    position: absolute;
+    width: 90%;
+    height: auto;
+
+    top: 50%;
+    left: 53%;
+    transform: translate(-50%, -50%);
+
+    z-index: 3;
+    transition: transform 0.3s ease;
+
+    &:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+  }
+
+  &__frame-third {
+    position: relative;
+    width: 35%;
+    flex-shrink: 0;
+  }
+
+  &__latteCup {
+    position: absolute;
+    width: 65%;
+    height: auto;
+
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    z-index: 3;
+    transition: transform 0.3s ease;
+
+    &:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+  }
+}

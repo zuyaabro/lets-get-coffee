@@ -1,0 +1,8 @@
+@use "./variables" as *;
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: $color-cream;
+  color: $color-espresso;
+}

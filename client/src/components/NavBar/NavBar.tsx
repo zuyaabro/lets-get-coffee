@@ -1,6 +1,7 @@
 import { Link } from "react-router";
-import { useAuth } from "../context/useAuth";
+import { useAuth } from "../../context/useAuth";
 import { useState } from "react";
+import "./NavBar.scss";
 
 function NavBar() {
   const { isLoggedIn, setIsLoggedIn, authLoading, setUserId } = useAuth();
@@ -25,18 +26,18 @@ function NavBar() {
     }
   };
   return (
-    <nav>
-      <p>Let's Get Coffee</p>
-      <div>
-        <Link to="/">Home </Link>
-        <Link to="cafes"> Cafes </Link>
+    <nav className="navbar">
+      <p className="navbar__brand">Let's Get Coffee</p>
+      <div className="navbar__links">
+        <Link to="/">HOME </Link>
+        <Link to="cafes"> CAFÉS </Link>
         {!authLoading &&
           (isLoggedIn ? (
             <button type="button" onClick={handleLogout}>
-              Log Out
+              LOG OUT
             </button>
           ) : (
-            <Link to="login">Login</Link>
+            <Link to="login">LOGIN</Link>
           ))}
         {logoutError && <p role="alert">{logoutError}</p>}
       </div>

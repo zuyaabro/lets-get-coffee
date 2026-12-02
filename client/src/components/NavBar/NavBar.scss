@@ -1,0 +1,50 @@
+@use "../../styles/partials/mixins" as *;
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 5%;
+  background-color: transparent;
+  border: none;
+
+  @include mobile {
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem 5%;
+
+    &__brand {
+      font-size: 1.2rem;
+    }
+
+    &__links {
+      width: 100%;
+      min-width: 0;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+  }
+
+  &__brand {
+    font-family: "Sublima-ExtraBold", sans-serif;
+    font-size: 1.5rem;
+    margin: 0;
+    text-align: left;
+  }
+
+  &__links {
+    font-family: "Sono";
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+
+    a {
+      text-decoration: none;
+      color: #4d352b;
+      border: 2px solid #4d352b;
+      padding: 7px 20px;
+      border-radius: 25px;
+    }
+  }
+}
