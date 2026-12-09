@@ -5,6 +5,12 @@ import verticalFrame from "../../assets/images/Transparent Ornate Antique Gold F
 import circleFrame from "../../assets/images/Ornate Antique Gold Frame.png";
 import mokaPot from "../../assets/images/mokaPot.png";
 import latteCup from "../../assets/images/latteCup.png";
+import discoBall from "../../assets/images/discoBall.png";
+import buildingTower from "../../assets/images/empireBuilding.png";
+import tabbyCat from "../../assets/images/tabbyCat.png";
+import laceBow from "../../assets/images/lace.png";
+//import vintageCassette from "../../assets/images/positiveNote.png";
+import silverTape from "../../assets/images/vintageTape.png";
 
 function Hero() {
   return (
@@ -17,8 +23,32 @@ function Hero() {
         <p className="hero__description">
           Made for those who love to explore and share cafes.
         </p>
+        <div className="hero__button">
+          <button className="hero__button-explore">Explore</button>
+          <button className="hero__button-add">Sign Up</button>
+        </div>
       </div>
       <div className="hero__illustration">
+        <div className="hero_backgroundImages">
+          <img
+            src={buildingTower}
+            alt="Empire State Building"
+            className="hero__building"
+          />
+          <img src={discoBall} alt="Disco Ball" className="hero__discoball" />
+          <img src={tabbyCat} alt="Tabby Cat" className="hero__tabby-cat" />
+          <img src={laceBow} alt="lace bow" className="hero__laceBow" />
+          {/* <img
+            src={vintageCassette}
+            alt="Vintage Cassette"
+            className="hero__vintageCassette"
+          /> */}
+          <img
+            src={silverTape}
+            alt="Silver Tape"
+            className="hero__silverTape"
+          />
+        </div>
         <div className="hero__frames">
           <div className="hero__frame-container">
             <img

@@ -6,7 +6,9 @@
   align-items: center;
   padding: 1.5rem 5%;
   background-color: transparent;
-  border: none;
+  border: #4d352b 2px solid;
+  border-radius: 10rem;
+  margin: 1rem 1rem;
 
   @include mobile {
     flex-wrap: wrap;
@@ -45,6 +47,11 @@
       border: 2px solid #4d352b;
       padding: 7px 20px;
       border-radius: 25px;
+
+      &:hover {
+        background-color: #603d18;
+        color: white;
+      }
     }
   }
 }

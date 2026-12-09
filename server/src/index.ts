@@ -232,6 +232,244 @@ app.get("/api/cafes/:id", async (req, res) => {
   }
 });
 
+app.post("/api/reviews", async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({
+      error: "You must be logged in to write a review",
+    });
+  }
+
+  const { cafeId, rating, content, visitedAt } = req.body;
+
+  if (!Number.isInteger(cafeId) || cafeId <= 0) {
+    return res.status(400).json({
+      error: "A valid cafe Id is required",
+    });
+  }
+
+  if (
+    typeof rating !== "number" ||
+    rating < 1 ||
+    rating > 10 ||
+    !Number.isInteger(rating * 2)
+  ) {
+    return res.status(400).json({
+      error: "Rating must be between 1 and 10 in 0.5 increments",
+    });
+  }
+
+  if (typeof content !== "string" || !content.trim()) {
+    return res.status(400).json({
+      error: "A written review is required",
+    });
+  }
+
+  if (typeof visitedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(visitedAt)) {
+    return res.status(400).json({
+      error: "Visited date must be in YYYY-MM-DD format",
+    });
+  }
+
+  const [year, month, day] = visitedAt.split("-").map(Number);
+
+  if (year === undefined || month === undefined || day === undefined) {
+    return res.status(400).json({
+      error: "Invalid visit date",
+    });
+  }
+
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  //checking if user entered a real date
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() + 1 !== month ||
+    date.getUTCDate() !== day
+  ) {
+    return res.status(400).json({
+      error: "Please enter a valid calendar date",
+    });
+  }
+
+  const today = new Date();
+
+  if (date > today) {
+    return res.status(400).json({
+      error: "Visit date cannot be in the future",
+    });
+  }
+
+  const cleanContent = content.trim();
+
+  try {
+    const cafeResult = await pool.query("SELECT id FROM cafes WHERE id = $1", [
+      cafeId,
+    ]);
+
+    if (cafeResult.rows.length === 0) {
+      return res.status(404).json({
+        error: "Café not found",
+      });
+    }
+
+    const newReview = await pool.query(
+      `INSERT INTO reviews (user_id, cafe_id, rating, content, visited_at)
+   VALUES ($1, $2, $3, $4, $5)
+   RETURNING *`,
+      [req.session.userId, cafeId, rating, cleanContent, visitedAt],
+    );
+
+    return res.status(201).json(newReview.rows[0]);
+  } catch (error) {
+    console.error("Error creating cafe:", error);
+
+    return res.status(500).json({
+      error: "Unable to create review right now",
+    });
+  }
+});
+
+app.patch("/api/reviews/:id", async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({
+      error: "You must be logged in to edit a review",
+    });
+  }
+
+  const { id } = req.params;
+  const reviewId = Number(id);
+
+  if (!Number.isSafeInteger(reviewId) || reviewId <= 0) {
+    return res.status(400).json({
+      error: "A valid review ID is required",
+    });
+  }
+
+  const { rating, content, visitedAt } = req.body;
+
+  if (typeof visitedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(visitedAt)) {
+    return res.status(400).json({
+      error: "Visited date must be in YYYY-MM-DD format",
+    });
+  }
+
+  const [year, month, day] = visitedAt.split("-").map(Number);
+
+  if (year === undefined || month === undefined || day === undefined) {
+    return res.status(400).json({
+      error: "Invalid visit date",
+    });
+  }
+
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  //checking if user entered a real date
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() + 1 !== month ||
+    date.getUTCDate() !== day
+  ) {
+    return res.status(400).json({
+      error: "Please enter a valid calendar date",
+    });
+  }
+
+  const today = new Date();
+
+  if (date > today) {
+    return res.status(400).json({
+      error: "Visit date cannot be in the future",
+    });
+  }
+
+  if (typeof content !== "string" || content.trim() === "") {
+    return res.status(400).json({
+      error: "A written review is required",
+    });
+  }
+
+  if (
+    typeof rating !== "number" ||
+    rating < 1 ||
+    rating > 10 ||
+    !Number.isInteger(rating * 2)
+  ) {
+    return res.status(400).json({
+      error: "Rating must be a valid number between 1 and 10 in 0.5 increments",
+    });
+  }
+
+  const cleanContent = content.trim();
+
+  try {
+    const result = await pool.query("SELECT * FROM reviews WHERE id = $1", [
+      reviewId,
+    ]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "Review not found",
+      });
+    }
+    if (result.rows[0].user_id !== req.session.userId) {
+      return res.status(403).json({
+        error: "You can only edit your own reviews",
+      });
+    }
+
+    const updatedReview = await pool.query(
+      "UPDATE reviews SET rating = $1, content = $2, visited_at = $3, updated_at = NOW() WHERE id= $4 RETURNING *",
+      [rating, cleanContent, visitedAt, reviewId],
+    );
+
+    return res.status(200).json(updatedReview.rows[0]);
+  } catch (error) {
+    console.error("Error fetching the review:", error);
+    return res.status(500).json({
+      error: "Unable to retrieve review right now",
+    });
+  }
+});
+
+app.get("/api/cafes/:id/reviews", async (req, res) => {
+  const { id } = req.params;
+  const cafeId = Number(id);
+
+  if (!Number.isSafeInteger(cafeId) || cafeId <= 0) {
+    return res.status(400).json({
+      error: "A valid café ID is required",
+    });
+  }
+
+  try {
+    const cafeResult = await pool.query("SELECT id FROM cafes WHERE id = $1", [
+      cafeId,
+    ]);
+
+    if (cafeResult.rows.length === 0) {
+      return res.status(404).json({
+        error: "Café not found",
+      });
+    }
+    const result = await pool.query(
+      `SELECT
+     reviews.*,
+     users.username
+   FROM reviews
+   JOIN users ON reviews.user_id = users.id
+   WHERE reviews.cafe_id = $1
+   ORDER BY reviews.created_at DESC`,
+      [cafeId],
+    );
+
+    return res.status(200).json(result.rows);
+  } catch (error) {
+    console.error("Error fetching reviews:", error);
+    return res.status(500).json({
+      error: "Unable to fetch reviews right now",
+    });
+  }
+});
+
 const PORT = 3000;
 
 app.post("/api/auth/signup", async (req, res) => {
