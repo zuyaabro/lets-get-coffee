@@ -10,6 +10,8 @@ import { useEffect } from "react";
 import { UserProfileWithKey } from "./pages/UserProfile";
 import AddCafe from "./pages/AddCafe";
 import AboutSection from "./components/AboutSection/AboutSection";
+import Footer from "./components/Footer/Footer";
+import Explore from "./components/Explore/Explore";
 
 function App() {
   useEffect(() => {
@@ -37,7 +39,9 @@ function App() {
           element={
             <>
               <Hero />
+              <Explore />
               <AboutSection />
+              <Footer />
             </>
           }
         />

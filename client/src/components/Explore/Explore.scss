@@ -1,0 +1,37 @@
+@use "../../styles/partials/mixins" as *;
+
+.explore {
+  padding: 5rem 2rem;
+  text-align: center;
+  background-color: white;
+
+  &__title {
+    font-size: 3rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    font-family: "Sublima-ExtraBold", sans-serif;
+    color: #533416;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  &__card {
+    background-color: #9e2a3a;
+    border-radius: 12px;
+    padding: 2rem;
+    min-height: 250px;
+    color: white;
+  }
+
+  @media (max-width: 768px) {
+    &__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}

@@ -6,8 +6,11 @@
   font-family: "Sono", sans-serif;
 
   &__content {
+    display: flex;
     max-width: 1200px;
     margin: 0 auto;
+    gap: 4rem;
+    align-items: center;
   }
 
   &__title {
@@ -22,5 +25,72 @@
     line-height: 1.8;
     max-width: 600px;
     text-align: left;
+  }
+
+  &__visual {
+    position: relative;
+    width: 40%;
+    flex-shrink: 0;
+
+    &:hover {
+      .about__image {
+        transform: scale(1.04);
+      }
+
+      .about__annotation {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center 75%;
+    transition: transform 0.35s ease;
+  }
+
+  &__annotation {
+    position: absolute;
+    top: 52%;
+    left: 65%;
+    display: flex;
+    align-items: flex-start;
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 0.35s ease,
+      transform 0.35s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  &__line {
+    width: 70px;
+    height: 1.5px;
+    background-color: #cb603a;
+    margin-top: 10px;
+    flex-shrink: 0;
+  }
+
+  &__annotation-text {
+    width: 180px;
+    color: #cb603a;
+    background-color: #ebebeb;
+    padding: 1rem;
+
+    h3 {
+      font-size: 0.85rem;
+      margin: 0 0 0.5rem;
+    }
+
+    p {
+      font-size: 0.8rem;
+      line-height: 1.5;
+      margin: 0;
+    }
   }
 }

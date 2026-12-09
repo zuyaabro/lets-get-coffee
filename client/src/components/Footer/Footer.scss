@@ -1,0 +1,33 @@
+@use "../../styles/partials/mixins" as *;
+
+.footer {
+  padding: 2rem 5%;
+  font-family: "Sono", sans-serif;
+
+  &__content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  &__socials {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    a {
+      color: rgb(63, 35, 35);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__links {
+    display: flex;
+    gap: 1.5rem;
+  }
+}
