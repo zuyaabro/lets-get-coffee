@@ -1,5 +1,4 @@
-import { useState } from "react";
-import type { FormEvent } from "react";
+import { useRef, useState, type SubmitEvent } from "react";
 
 interface ReviewFormProps {
   cafeId: number;
@@ -13,8 +12,10 @@ function ReviewForm({ cafeId, onReviewPublished }: ReviewFormProps) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [photos, setPhotos] = useState<File[]>([]);
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (isSubmitting) return;
@@ -28,6 +29,7 @@ function ReviewForm({ cafeId, onReviewPublished }: ReviewFormProps) {
       visitedAt,
     };
 
+    let reviewCreated = false;
     setSubmitError(null);
     setSubmitSuccess(false);
 
@@ -44,14 +46,59 @@ function ReviewForm({ cafeId, onReviewPublished }: ReviewFormProps) {
       if (!response.ok) {
         throw new Error("Failed to publish review");
       }
+
+      const createdReview = await response.json();
+
+      reviewCreated = true;
+
+      if (photos.length > 0) {
+        const formData = new FormData();
+
+        photos.forEach((photo) => {
+          formData.append("images", photo);
+        });
+
+        const photoResponse = await fetch(
+          `http://localhost:3000/api/reviews/${createdReview.id}/photos`,
+          {
+            method: "POST",
+            credentials: "include",
+            body: formData,
+          },
+        );
+
+        if (!photoResponse.ok) {
+          throw new Error("Review created, but photo upload failed");
+        }
+      }
+
       setSubmitSuccess(true);
       onReviewPublished();
       setRating("");
       setContent("");
       setVisitedAt("");
+      setPhotos([]);
+      if (photoInputRef.current) {
+        photoInputRef.current.value = "";
+      }
     } catch (error) {
       console.error("Error publishing review:", error);
-      setSubmitError("Unable to publish your review. Please try again.");
+      if (reviewCreated) {
+        setSubmitError(
+          "Your review was published, but the photos could not be uploaded.",
+        );
+        onReviewPublished();
+
+        setRating("");
+        setContent("");
+        setVisitedAt("");
+        setPhotos([]);
+        if (photoInputRef.current) {
+          photoInputRef.current.value = "";
+        }
+      } else {
+        setSubmitError("Unable to publish your review. Please try again.");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -87,6 +134,39 @@ function ReviewForm({ cafeId, onReviewPublished }: ReviewFormProps) {
         required
         value={visitedAt}
         onChange={(e) => setVisitedAt(e.target.value)}
+      />
+      <label htmlFor="photos">Add Photos (Optional, max 2)</label>
+      <input
+        id="photos"
+        type="file"
+        ref={photoInputRef}
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        onChange={(e) => {
+          const selectedFiles = Array.from(e.target.files ?? []);
+          if (selectedFiles.length > 2) {
+            alert("You can only upload up to 2 photos.");
+            e.target.value = "";
+            setPhotos([]);
+            return;
+          }
+
+          if (selectedFiles.some((file) => file.size > 5 * 1024 * 1024)) {
+            alert("Each photo must be 5 MB or smaller.");
+            e.target.value = "";
+            setPhotos([]);
+            return;
+          }
+          const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+          if (selectedFiles.some((file) => !allowedTypes.includes(file.type))) {
+            alert("Only JPEG, PNG, and WebP images are allowed.");
+            e.target.value = "";
+            setPhotos([]);
+            return;
+          }
+          setPhotos(selectedFiles);
+        }}
       />
       {submitError && <p role="alert">{submitError}</p>}
       {submitSuccess && (

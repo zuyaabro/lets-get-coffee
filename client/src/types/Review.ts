@@ -8,4 +8,8 @@ export interface Review {
   visited_at: string;
   created_at: string;
   updated_at: string;
+  photos: {
+    id: number;
+    image_url: string;
+  }[];
 }

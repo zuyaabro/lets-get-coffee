@@ -8,7 +8,7 @@ import { AuthContext } from "../context/AuthContextValue";
 
 function CafeDetail() {
   const { id } = useParams();
-  const { isLoggedIn, authLoading } = useContext(AuthContext);
+  //const { isLoggedIn, authLoading } = useContext(AuthContext);
   const [cafe, setCafe] = useState<Cafe | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -17,6 +17,14 @@ function CafeDetail() {
   const [reviewsError, setReviewsError] = useState<string | null>(null);
   const [reviewsRefreshKey, setReviewsRefreshKey] = useState(0);
   //const [editingReviewId, setEditingReviewId] = useState<number | null>(null);
+
+  const auth = useContext(AuthContext);
+
+  if (!auth) {
+    throw new Error("CafeDetail must be used within an AuthProvider");
+  }
+
+  const { isLoggedIn, authLoading } = auth;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -148,6 +156,13 @@ function CafeDetail() {
                 <h3>{review.username}</h3>
                 <p>Rating: {review.rating}/10</p>
                 <p>{review.content}</p>
+                {review.photos.map((photo) => (
+                  <img
+                    key={photo.id}
+                    src={photo.image_url}
+                    alt="Photo from a café review"
+                  />
+                ))}
                 <p>Visited: {review.visited_at.slice(0, 10)}</p>
                 <p>
                   Published: {new Date(review.created_at).toLocaleDateString()}

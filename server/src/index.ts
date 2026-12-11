@@ -453,11 +453,25 @@ app.get("/api/cafes/:id/reviews", async (req, res) => {
     const result = await pool.query(
       `SELECT
      reviews.*,
-     users.username
-   FROM reviews
-   JOIN users ON reviews.user_id = users.id
-   WHERE reviews.cafe_id = $1
-   ORDER BY reviews.created_at DESC`,
+     users.username,
+     COALESCE(
+  (
+    SELECT json_agg(
+      json_build_object(
+        'id', review_photos.id,
+        'image_url', review_photos.image_url
+      )
+      ORDER BY review_photos.id
+    )
+    FROM review_photos
+    WHERE review_photos.review_id = reviews.id
+    ),
+    '[]'::json
+  ) AS photos
+    FROM reviews
+    JOIN users ON reviews.user_id = users.id
+    WHERE reviews.cafe_id = $1
+    ORDER BY reviews.created_at DESC`,
       [cafeId],
     );
 
@@ -522,7 +536,27 @@ app.post(
         error: "Please upload at least 1 photo",
       });
     }
+
+    const reviewId = Number(req.params.id);
+
+    const uploadedPublicIds: string[] = [];
+
     try {
+      const savedPhotos = [];
+
+      const photoCountResult = await pool.query(
+        "SELECT COUNT(*) FROM review_photos WHERE review_id = $1",
+        [reviewId],
+      );
+
+      const existingPhotoCount = Number(photoCountResult.rows[0].count);
+
+      if (existingPhotoCount + req.files.length > 2) {
+        return res.status(400).json({
+          error: "A review can have a maximum of 2 photos",
+        });
+      }
+
       for (const file of req.files) {
         const detectedType = await fileTypeFromBuffer(file.buffer);
 
@@ -532,7 +566,9 @@ app.post(
             error: "Invalid image. Only JPEG, PNG, and WebP are allowed.",
           });
         }
+      }
 
+      for (const file of req.files) {
         const imageBuffer = file.buffer;
 
         const uploadResult = await new Promise<{
@@ -546,15 +582,44 @@ app.post(
                 return reject(error);
               }
 
-              // We'll handle a successful upload next.
+              if (!result) {
+                return reject(new Error("Cloudinary returned no result"));
+              }
+
+              resolve({
+                secure_url: result.secure_url,
+                public_id: result.public_id,
+              });
             },
           );
 
-          // We'll send imageBuffer to this stream next.
+          uploadStream.end(imageBuffer);
         });
+
+        uploadedPublicIds.push(uploadResult.public_id);
+
+        const savedPhoto = await pool.query(
+          `INSERT INTO review_photos
+          (review_id, image_url, cloudinary_public_id)
+          VALUES ($1, $2, $3)
+          RETURNING *`,
+          [reviewId, uploadResult.secure_url, uploadResult.public_id],
+        );
+
+        savedPhotos.push(savedPhoto.rows[0]);
       }
+
+      return res.status(201).json(savedPhotos);
     } catch (error) {
       console.error("Error processing review photos:", error);
+
+      for (const publicId of uploadedPublicIds) {
+        try {
+          await cloudinary.uploader.destroy(publicId);
+        } catch (cleanupError) {
+          console.error("Failed to clean up Cloudinary photo:", cleanupError);
+        }
+      }
 
       return res.status(500).json({
         error: "Unable to process review photos",
