@@ -1,5 +1,7 @@
 import "../AboutSection/AboutSection.scss";
 import carbonicCafe from "../../assets/images/carbonic.jpg";
+import paperTexture from "../../assets/images/paperTexture.jpg";
+import peopleTape from "../../assets/images/tapePrint.png";
 
 function AboutSection() {
   return (
@@ -27,6 +29,12 @@ function AboutSection() {
           </p>
         </div>
         <div className="about__visual">
+          <img
+            src={peopleTape}
+            alt="Tape with polka dot design"
+            className="about__tape"
+          ></img>
+          <img src={paperTexture} alt="Texture" className="about__paper"></img>
           <img
             src={carbonicCafe}
             alt="Carbonic Cafe"

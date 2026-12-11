@@ -470,6 +470,99 @@ app.get("/api/cafes/:id/reviews", async (req, res) => {
   }
 });
 
+app.post(
+  "/api/reviews/:id/photos",
+  async (req, res, next) => {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "You must be logged in to upload review photos",
+      });
+    }
+
+    const { id } = req.params;
+
+    const reviewId = Number(id);
+
+    if (!Number.isSafeInteger(reviewId) || reviewId <= 0) {
+      return res.status(400).json({
+        error: "A valid review is required",
+      });
+    }
+
+    try {
+      const result = await pool.query("SELECT * FROM reviews WHERE id = $1", [
+        reviewId,
+      ]);
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          error: "No review found",
+        });
+      }
+
+      if (result.rows[0].user_id !== req.session.userId) {
+        return res.status(403).json({
+          error: "You can only upload photos to your own reviews",
+        });
+      }
+
+      next();
+    } catch (error) {
+      console.error("Error retrieving review:", error);
+
+      return res.status(500).json({
+        error: "Unable to retrieve review right now",
+      });
+    }
+  },
+  upload.array("images", 2),
+  async (req, res) => {
+    if (!Array.isArray(req.files) || req.files.length === 0) {
+      return res.status(400).json({
+        error: "Please upload at least 1 photo",
+      });
+    }
+    try {
+      for (const file of req.files) {
+        const detectedType = await fileTypeFromBuffer(file.buffer);
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if (!detectedType || !allowedTypes.includes(detectedType.mime)) {
+          return res.status(400).json({
+            error: "Invalid image. Only JPEG, PNG, and WebP are allowed.",
+          });
+        }
+
+        const imageBuffer = file.buffer;
+
+        const uploadResult = await new Promise<{
+          secure_url: string;
+          public_id: string;
+        }>((resolve, reject) => {
+          const uploadStream = cloudinary.uploader.upload_stream(
+            { folder: "coffee-blog/review-photos" },
+            (error, result) => {
+              if (error) {
+                return reject(error);
+              }
+
+              // We'll handle a successful upload next.
+            },
+          );
+
+          // We'll send imageBuffer to this stream next.
+        });
+      }
+    } catch (error) {
+      console.error("Error processing review photos:", error);
+
+      return res.status(500).json({
+        error: "Unable to process review photos",
+      });
+    }
+  },
+);
+
 const PORT = 3000;
 
 app.post("/api/auth/signup", async (req, res) => {

@@ -16,6 +16,7 @@ function CafeDetail() {
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [reviewsError, setReviewsError] = useState<string | null>(null);
   const [reviewsRefreshKey, setReviewsRefreshKey] = useState(0);
+  //const [editingReviewId, setEditingReviewId] = useState<number | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
