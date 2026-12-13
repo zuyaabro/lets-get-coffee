@@ -22,9 +22,7 @@ function AboutSection() {
             cup of coffee.
           </p>
           <p className="about__description">
-            I've read books, danced, studied for exams, networked, gone on first
-            dates, gossiped with friends...all within the walls of a cafe. This
-            project is close to my heart, and I hope it inspires others to
+            This project is close to my heart, and I hope it inspires others to
             explore new cafes and open new doors of connection.
           </p>
         </div>
