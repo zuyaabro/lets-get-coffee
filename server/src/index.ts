@@ -53,7 +53,7 @@ app.get("/api/hello", (req, res) => {
 });
 
 app.get("/api/cafes/search", async (req, res) => {
-  const { q } = req.query;
+  const { q, city } = req.query;
 
   if (typeof q !== "string" || !q.trim()) {
     return res.status(400).json({
@@ -61,7 +61,14 @@ app.get("/api/cafes/search", async (req, res) => {
     });
   }
 
+  if (typeof city !== "string" || !city.trim()) {
+    return res.status(400).json({
+      error: "A valid city is required",
+    });
+  }
+
   const searchTerm = q.trim();
+  const cleanCity = city.trim();
 
   const apiKey = process.env.GEOAPIFY_API_KEY;
 
@@ -71,17 +78,57 @@ app.get("/api/cafes/search", async (req, res) => {
     });
   }
 
+  const geocodingUrl = new URL("https://api.geoapify.com/v1/geocode/search");
+
+  geocodingUrl.searchParams.set("text", cleanCity);
+  geocodingUrl.searchParams.set("apiKey", apiKey);
+
   const geoapifyUrl = new URL("https://api.geoapify.com/v2/places");
 
-  geoapifyUrl.searchParams.set("categories", "catering.cafe");
+  geoapifyUrl.searchParams.set("categories", "catering");
   geoapifyUrl.searchParams.set("name", searchTerm);
-  geoapifyUrl.searchParams.set("limit", "5");
+  geoapifyUrl.searchParams.set("limit", "20");
 
-  geoapifyUrl.searchParams.set("filter", "circle:-79.3832,43.6532,10000");
+  //geoapifyUrl.searchParams.set("filter", "circle:-79.3832,43.6532,10000");
 
   geoapifyUrl.searchParams.set("apiKey", apiKey);
 
   try {
+    const geoResponse = await fetch(geocodingUrl);
+
+    if (!geoResponse.ok) {
+      return res.status(502).json({
+        error: "Unable to find the city right now",
+      });
+    }
+
+    const geoData = await geoResponse.json();
+
+    if (!Array.isArray(geoData.features) || geoData.features.length === 0) {
+      return res.status(404).json({
+        error: "City not found. Please try another city.",
+      });
+    }
+
+    const { lat, lon } = geoData.features[0].properties;
+
+    if (
+      typeof lat !== "number" ||
+      typeof lon !== "number" ||
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lon) ||
+      lat < -90 ||
+      lat > 90 ||
+      lon < -180 ||
+      lon > 180
+    ) {
+      return res.status(502).json({
+        error: "Invalid coordinates returned for this city",
+      });
+    }
+
+    geoapifyUrl.searchParams.set("filter", `circle:${lon},${lat},10000`);
+
     const response = await fetch(geoapifyUrl);
 
     if (!response.ok) {
@@ -139,6 +186,12 @@ app.get("/api/cafes/search", async (req, res) => {
 });
 
 app.post("/api/cafes", async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({
+      error: "You must be logged in to add a café",
+    });
+  }
+
   const { name, city, address, placeId } = req.body;
 
   if (

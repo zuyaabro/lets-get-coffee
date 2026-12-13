@@ -10,6 +10,7 @@ type CafeSuggestion = {
 
 function AddCafe() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [city, setCity] = useState("");
   const [suggestions, setSuggestions] = useState<CafeSuggestion[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [searchError, setSearchError] = useState("");
@@ -34,7 +35,7 @@ function AddCafe() {
         setIsLoading(true);
         setSearchError("");
         const response = await fetch(
-          `http://localhost:3000/api/cafes/search?q=${encodeURIComponent(searchTerm.trim())}`,
+          `http://localhost:3000/api/cafes/search?q=${encodeURIComponent(searchTerm.trim())}&city=${encodeURIComponent(city.trim())}`,
           { signal: controller.signal },
         );
 
@@ -66,7 +67,7 @@ function AddCafe() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [searchTerm]);
+  }, [searchTerm, city]);
 
   const handleAddCafe = async () => {
     if (!selectedCafe) {
@@ -79,11 +80,17 @@ function AddCafe() {
     try {
       const response = await fetch("http://localhost:3000/api/cafes", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(selectedCafe),
       });
+
+      if (response.status === 401) {
+        setSaveError("Please log in to add a café.");
+        return;
+      }
 
       if (!response.ok) {
         throw new Error("Unable to add café");
@@ -104,6 +111,21 @@ function AddCafe() {
     <div>
       <h1>Add a Cafe</h1>
       <p>Search for a cafe to add to our community.</p>
+      <label htmlFor="city">City</label>
+      <input
+        id="city"
+        type="text"
+        placeholder="e.g., Toronto, Vancouver, Montreal"
+        value={city}
+        onChange={(event) => {
+          setCity(event.target.value);
+          setSuggestions([]);
+          setSelectedCafe(null);
+          setHasSearched(false);
+          setSearchError("");
+          setSaveError("");
+        }}
+      />
       <input
         type="text"
         placeholder="Search for a café..."

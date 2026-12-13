@@ -16,7 +16,7 @@ function AboutSection() {
             To me, it's not just about the coffee, it's about the experience.
           </p>
           <p className="about__description">
-            I've tried countless drinks, from a classic latte to an iced bananna
+            I've tried countless drinks, from a classic latte to an iced banana
             bread matcha. But my favourite part has always been the people.
             There's something special about the connections that happen over a
             cup of coffee.
