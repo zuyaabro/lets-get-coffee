@@ -4,6 +4,9 @@ import type { Cafe } from "../types/Cafe";
 
 function CafeList() {
   const [cafes, setCafes] = useState<Cafe[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
     const fetchCafes = async () => {
       try {
@@ -17,6 +20,9 @@ function CafeList() {
         setCafes(data);
       } catch (error) {
         console.error("Error fetching cafes:", error);
+        setError("Unable to load cafés. Please try again.");
+      } finally {
+        setIsLoading(false);
       }
     };
     fetchCafes();
@@ -24,7 +30,9 @@ function CafeList() {
   return (
     <div>
       <h1>Explore Cafes</h1>
-      <SearchBar cafes={cafes} />
+      {isLoading && <p>Loading cafés...</p>}
+      {error && <p role="alert">{error}</p>}
+      {!isLoading && !error && <SearchBar cafes={cafes} />}
     </div>
   );
 }
