@@ -1,10 +1,12 @@
 import { useParams, Link } from "react-router";
 import { useState, useEffect } from "react";
-import type { Cafe } from "../types/Cafe";
-import type { Review } from "../types/Review";
-import ReviewForm from "../components/ReviewForm";
+import type { Cafe } from "../../types/Cafe";
+import type { Review } from "../../types/Review";
+import ReviewForm from "../../components/ReviewForm";
 import { useContext } from "react";
-import { AuthContext } from "../context/AuthContextValue";
+import { AuthContext } from "../../context/AuthContextValue";
+import ReviewCard from "../../components/ReviewCard/ReviewCard";
+import "./CafeDetail.scss";
 
 function CafeDetail() {
   const { id } = useParams();
@@ -123,26 +125,36 @@ function CafeDetail() {
   }
   return (
     <div>
-      <h1>About Cafe: {cafe.name}</h1>
-      <p>{cafe.city}</p>
-      <p> Address: {cafe.address ?? "Not available"}</p>
-      {authLoading ? (
-        <p>Checking login status...</p>
-      ) : isLoggedIn ? (
+      <h1>{cafe.name}</h1>
+      <div className="cafe-detail__meta">
+        <p>{cafe.city}</p>
+
+        <span className="cafe-detail__separator">|</span>
+
+        <p>{cafe.address ?? "Address not available"}</p>
+
+        <span className="cafe-detail__separator">|</span>
+
+        {authLoading ? (
+          <p>Checking login status...</p>
+        ) : isLoggedIn ? (
+          <p>Share your experience below</p>
+        ) : (
+          <p>
+            Please <Link to="/login">log in</Link> to write a review.
+          </p>
+        )}
+      </div>
+      {!authLoading && isLoggedIn && (
         <ReviewForm
           cafeId={cafe.id}
           onReviewPublished={() => {
             setReviewsRefreshKey((previous) => previous + 1);
           }}
         />
-      ) : (
-        <p>
-          Please <Link to="/login">log in</Link> to write a review.
-        </p>
       )}
       <section>
-        <h2>Reviews</h2>
-
+        <h2 className="reviews-title">Reviews</h2>
         {reviewsLoading ? (
           <p>Loading reviews...</p>
         ) : reviewsError ? (
@@ -150,31 +162,9 @@ function CafeDetail() {
         ) : reviews.length === 0 ? (
           <p>No reviews yet. Be the first to write one!</p>
         ) : (
-          <div>
+          <div className="reviews-grid">
             {reviews.map((review) => (
-              <article key={review.id}>
-                <h3>{review.username}</h3>
-                <p>Rating: {review.rating}/10</p>
-                <p>{review.content}</p>
-                {review.photos.map((photo) => (
-                  <img
-                    key={photo.id}
-                    src={photo.image_url}
-                    alt="Photo from a café review"
-                  />
-                ))}
-                <p>Visited: {review.visited_at.slice(0, 10)}</p>
-                <p>
-                  Published: {new Date(review.created_at).toLocaleDateString()}
-                </p>
-                {new Date(review.updated_at).getTime() >
-                  new Date(review.created_at).getTime() && (
-                  <p>
-                    Last edited:{" "}
-                    {new Date(review.updated_at).toLocaleDateString()}
-                  </p>
-                )}
-              </article>
+              <ReviewCard key={review.id} review={review} />
             ))}
           </div>
         )}

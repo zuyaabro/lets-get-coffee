@@ -1,0 +1,50 @@
+@use "../../styles/partials/mixins" as *;
+
+.reviews-grid {
+  columns: 1;
+  column-gap: 2rem;
+
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+
+  @include tablet {
+    columns: 2;
+  }
+
+  @include desktop {
+    columns: 3;
+  }
+}
+
+.reviews-title {
+  text-align: center;
+  font-family: "Sono", sans-serif;
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: #533416;
+  margin-bottom: 2rem;
+}
+
+.cafe-detail {
+  &__meta {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    margin: 1.5rem 0 3rem;
+    font-family: "Sono", sans-serif;
+    font-size: 0.875rem;
+    color: #533416;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__separator {
+    color: #b6a690;
+  }
+}

@@ -2,7 +2,7 @@ import "./app.scss";
 import { Routes, Route } from "react-router";
 import Hero from "./components/Hero/Hero";
 import Navbar from "./components/NavBar/NavBar";
-import CafeDetail from "./pages/CafeDetail";
+import CafeDetail from "./pages/CafeDetail/CafeDetail";
 import CafeList from "./pages/CafeList";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
