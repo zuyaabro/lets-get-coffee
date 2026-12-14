@@ -1,0 +1,74 @@
+.review-form {
+  background-color: #fffdf8;
+  border: 2px solid #302437;
+  box-shadow: 6px 6px 0 #b6a690;
+
+  max-width: 650px;
+  width: 100%;
+  margin: 3rem auto;
+  padding: 2.5rem;
+
+  box-sizing: border-box;
+  text-align: left;
+
+  label {
+    display: block;
+    font-family: "Sono", sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #302437;
+    margin-bottom: 0.5rem;
+  }
+
+  input,
+  textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 0.875rem 1rem;
+    margin-bottom: 1.5rem;
+
+    font-family: "Sono", sans-serif;
+    font-size: 0.875rem;
+    color: #302437;
+
+    background-color: white;
+    border: 1px solid #b6a690;
+    border-radius: 0;
+  }
+
+  input:focus,
+  textarea:focus {
+    outline: 2px solid #925414;
+    outline-offset: 2px;
+  }
+
+  &__button {
+    background-color: #302437;
+    color: #fffdf8;
+    border: 2px solid #302437;
+    padding: 0.875rem 1.5rem;
+
+    font-family: "Sono", sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+
+    cursor: pointer;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+
+    &:hover:not(:disabled) {
+      background-color: #fffdf8;
+      color: #302437;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}

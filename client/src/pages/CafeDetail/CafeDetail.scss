@@ -47,4 +47,38 @@
   &__separator {
     color: #b6a690;
   }
+
+  &__share-button {
+    background-color: #302437;
+    color: #fffdf8;
+    border: 2px solid #302437;
+    padding: 0.875rem 1.5rem;
+
+    font-family: "Sono", sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+
+    cursor: pointer;
+
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+
+    &:hover {
+      background-color: #fffdf8;
+      color: #302437;
+    }
+  }
+
+  &__review-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 2rem auto;
+    max-width: 1200px;
+    padding: 0 1rem;
+    box-sizing: border-box;
+  }
 }

@@ -2,7 +2,7 @@ import { useParams, Link } from "react-router";
 import { useState, useEffect } from "react";
 import type { Cafe } from "../../types/Cafe";
 import type { Review } from "../../types/Review";
-import ReviewForm from "../../components/ReviewForm";
+import ReviewForm from "../../components/ReviewForm/ReviewForm";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthContextValue";
 import ReviewCard from "../../components/ReviewCard/ReviewCard";
@@ -19,6 +19,7 @@ function CafeDetail() {
   const [reviewsError, setReviewsError] = useState<string | null>(null);
   const [reviewsRefreshKey, setReviewsRefreshKey] = useState(0);
   //const [editingReviewId, setEditingReviewId] = useState<number | null>(null);
+  const [showReviewForm, setShowReviewForm] = useState(false);
 
   const auth = useContext(AuthContext);
 
@@ -138,7 +139,7 @@ function CafeDetail() {
         {authLoading ? (
           <p>Checking login status...</p>
         ) : isLoggedIn ? (
-          <p>Share your experience below</p>
+          <p>Share your experience</p>
         ) : (
           <p>
             Please <Link to="/login">log in</Link> to write a review.
@@ -146,12 +147,26 @@ function CafeDetail() {
         )}
       </div>
       {!authLoading && isLoggedIn && (
-        <ReviewForm
-          cafeId={cafe.id}
-          onReviewPublished={() => {
-            setReviewsRefreshKey((previous) => previous + 1);
-          }}
-        />
+        <div className="cafe-detail__review-section">
+          <button
+            type="button"
+            className="cafe-detail__share-button"
+            onClick={() => setShowReviewForm((previous) => !previous)}
+            aria-expanded={showReviewForm}
+          >
+            {showReviewForm ? "Cancel" : "Share Review"}
+          </button>
+
+          {showReviewForm && (
+            <ReviewForm
+              cafeId={cafe.id}
+              onReviewPublished={() => {
+                setReviewsRefreshKey((previous) => previous + 1);
+                setShowReviewForm(false);
+              }}
+            />
+          )}
+        </div>
       )}
       <section>
         <h2 className="reviews-title">Reviews</h2>

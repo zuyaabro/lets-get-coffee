@@ -1,4 +1,5 @@
 import { useRef, useState, type SubmitEvent } from "react";
+import "./ReviewForm.scss";
 
 interface ReviewFormProps {
   cafeId: number;
@@ -104,7 +105,7 @@ function ReviewForm({ cafeId, onReviewPublished }: ReviewFormProps) {
     }
   };
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="review-form" onSubmit={handleSubmit}>
       <h3>Write a Review</h3>
       <label htmlFor="rating">Rating (1–10)</label>
       <input
@@ -172,7 +173,11 @@ function ReviewForm({ cafeId, onReviewPublished }: ReviewFormProps) {
       {submitSuccess && (
         <p role="status">Your review was published successfully!</p>
       )}
-      <button type="submit" disabled={isSubmitting}>
+      <button
+        className="review-form__button"
+        type="submit"
+        disabled={isSubmitting}
+      >
         {isSubmitting ? "Publishing..." : "Publish Review"}
       </button>
     </form>
