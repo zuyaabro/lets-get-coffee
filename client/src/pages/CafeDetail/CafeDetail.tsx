@@ -124,6 +124,11 @@ function CafeDetail() {
   if (!cafe) {
     return <p>Cafe not found!</p>;
   }
+  const handleReviewDeleted = (reviewId: number) => {
+    setReviews((prevReviews) =>
+      prevReviews.filter((review) => review.id !== reviewId),
+    );
+  };
   return (
     <div>
       <h1>{cafe.name}</h1>
@@ -179,7 +184,11 @@ function CafeDetail() {
         ) : (
           <div className="reviews-grid">
             {reviews.map((review) => (
-              <ReviewCard key={review.id} review={review} />
+              <ReviewCard
+                key={review.id}
+                review={review}
+                onReviewDeleted={handleReviewDeleted}
+              />
             ))}
           </div>
         )}

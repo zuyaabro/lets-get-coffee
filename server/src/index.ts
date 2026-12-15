@@ -483,6 +483,82 @@ app.patch("/api/reviews/:id", async (req, res) => {
   }
 });
 
+app.delete("/api/reviews/:id", async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({
+      error: "You must be logged in to delete a review",
+    });
+  }
+
+  const { id } = req.params;
+  const reviewId = Number(id);
+
+  if (!Number.isSafeInteger(reviewId) || reviewId <= 0) {
+    return res.status(400).json({
+      error: "A valid review ID is required",
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      "SELECT id, user_id FROM reviews WHERE id = $1",
+      [reviewId],
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "Review not found",
+      });
+    }
+
+    if (result.rows[0].user_id !== req.session.userId) {
+      return res.status(403).json({
+        error: "You can only delete your own reviews",
+      });
+    }
+
+    const photosResult = await pool.query(
+      "SELECT cloudinary_public_id FROM review_photos WHERE review_id = $1",
+      [reviewId],
+    );
+
+    const deletedReview = await pool.query(
+      `DELETE FROM reviews
+   WHERE id = $1 AND user_id = $2
+   RETURNING id`,
+      [reviewId, req.session.userId],
+    );
+
+    if (deletedReview.rows.length === 0) {
+      return res.status(404).json({
+        error: "Review not found",
+      });
+    }
+
+    for (const photo of photosResult.rows) {
+      if (photo.cloudinary_public_id) {
+        try {
+          await cloudinary.uploader.destroy(photo.cloudinary_public_id, {
+            invalidate: true,
+          });
+        } catch (cleanupError) {
+          console.error("Failed to delete Cloudinary photo:", cleanupError);
+        }
+      }
+    }
+
+    return res.status(200).json({
+      message: "Review deleted successfully",
+    });
+  } catch (error) {
+    console.error("Error deleting review:", error);
+
+    return res.status(500).json({
+      error: "Unable to delete review right now",
+    });
+  }
+});
+
 app.get("/api/cafes/:id/reviews", async (req, res) => {
   const { id } = req.params;
   const cafeId = Number(id);
