@@ -1,6 +1,7 @@
-import SearchBar from "../components/SearchBar";
+import SearchBar from "../../components/SearchBar/SearchBar";
 import { useState, useEffect } from "react";
-import type { Cafe } from "../types/Cafe";
+import type { Cafe } from "../../types/Cafe";
+import "./CafeList.scss";
 
 function CafeList() {
   const [cafes, setCafes] = useState<Cafe[]>([]);
@@ -28,8 +29,8 @@ function CafeList() {
     fetchCafes();
   }, []);
   return (
-    <div>
-      <h1>Explore Cafes</h1>
+    <div className="cafe-list">
+      <h1 className="cafe-list__title">Explore Cafés</h1>
       {isLoading && <p>Loading cafés...</p>}
       {error && <p role="alert">{error}</p>}
       {!isLoading && !error && <SearchBar cafes={cafes} />}

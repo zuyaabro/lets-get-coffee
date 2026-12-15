@@ -33,7 +33,11 @@ function NavBar() {
         <Link to="cafes"> CAFÉS </Link>
         {!authLoading &&
           (isLoggedIn ? (
-            <button type="button" onClick={handleLogout}>
+            <button
+              className="navbar__logout"
+              type="button"
+              onClick={handleLogout}
+            >
               LOG OUT
             </button>
           ) : (

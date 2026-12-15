@@ -54,4 +54,20 @@
       }
     }
   }
+
+  &__logout {
+    font-family: "Sono";
+    font-size: 1rem;
+    text-decoration: none;
+    color: #4d352b;
+    border: 2px solid #4d352b;
+    padding: 7px 20px;
+    border-radius: 25px;
+    background-color: transparent;
+
+    &:hover {
+      background-color: #603d18;
+      color: white;
+    }
+  }
 }
