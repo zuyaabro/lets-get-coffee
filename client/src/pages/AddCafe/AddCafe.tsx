@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
+import "./AddCafe.scss";
 
 type CafeSuggestion = {
   name: string;
@@ -108,48 +109,66 @@ function AddCafe() {
   };
 
   return (
-    <div>
-      <h1>Add a Cafe</h1>
-      <p>Search for a cafe to add to our community.</p>
-      <label htmlFor="city">City</label>
-      <input
-        id="city"
-        type="text"
-        placeholder="e.g., Toronto, Vancouver, Montreal"
-        value={city}
-        onChange={(event) => {
-          setCity(event.target.value);
-          setSuggestions([]);
-          setSelectedCafe(null);
-          setHasSearched(false);
-          setSearchError("");
-          setSaveError("");
-        }}
-      />
-      <input
-        type="text"
-        placeholder="Search for a café..."
-        value={searchTerm}
-        onChange={(event) => {
-          setSearchTerm(event.target.value);
-          setHasSearched(false);
-          setSelectedCafe(null);
-          setSaveError("");
-        }}
-      />
-      {isLoading && <p>Searching for cafés...</p>}
-      {searchError && <p role="alert">{searchError}</p>}
+    <div className="add-cafe">
+      <h1 className="add-cafe__title">Add a Café</h1>
+      <p className="add-cafe__description">
+        Search for a café to add to our community.
+      </p>
+      <div className="add-cafe__search">
+        <input
+          id="city"
+          type="text"
+          placeholder="Enter a city..."
+          aria-label="City"
+          value={city}
+          onChange={(event) => {
+            setCity(event.target.value);
+            setSuggestions([]);
+            setSelectedCafe(null);
+            setHasSearched(false);
+            setSearchError("");
+            setSaveError("");
+          }}
+        />
+        <input
+          type="text"
+          placeholder="Search by café name..."
+          aria-label="Cafe name"
+          value={searchTerm}
+          onChange={(event) => {
+            setSearchTerm(event.target.value);
+            setHasSearched(false);
+            setSelectedCafe(null);
+            setSaveError("");
+          }}
+        />
+      </div>
+      {isLoading && (
+        <p className="add-cafe__message" role="status">
+          Searching for cafés...
+        </p>
+      )}
+      {searchError && (
+        <p className="add-cafe__error" role="alert">
+          {searchError}
+        </p>
+      )}
       {hasSearched &&
         !isLoading &&
         !searchError &&
         searchTerm.trim() &&
-        suggestions.length === 0 && <p>No cafés found. Try another search.</p>}
+        suggestions.length === 0 && (
+          <p className="add-cafe__message" role="status">
+            No cafés found. Try another search.
+          </p>
+        )}
       {!selectedCafe && (
-        <ul>
+        <ul className="add-cafe__suggestions">
           {suggestions.map((cafe) => (
             <li key={cafe.placeId}>
               <button
                 type="button"
+                className="add-cafe__suggestion"
                 onClick={() => {
                   setSelectedCafe(cafe);
                   setSaveError("");
@@ -164,25 +183,39 @@ function AddCafe() {
         </ul>
       )}
       {selectedCafe && (
-        <div>
-          <h2>Selected Café</h2>
-          <p>Name: {selectedCafe.name}</p>
-          <p>City: {selectedCafe.city}</p>
-          <p>Address: {selectedCafe.address}</p>
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={() => {
-              setSelectedCafe(null);
-              setSaveError("");
-            }}
-          >
-            Change Café
-          </button>
-          <button type="button" disabled={isSaving} onClick={handleAddCafe}>
-            {isSaving ? "Adding Café..." : "Add This Café"}
-          </button>
-          {saveError && <p role="alert">{saveError}</p>}
+        <div className="add-cafe__selected">
+          <span className="add-cafe__selected-label">Selected Café</span>
+
+          <h2 className="add-cafe__selected-name">{selectedCafe.name}</h2>
+
+          <p>{selectedCafe.city}</p>
+          <p>{selectedCafe.address}</p>
+          <div className="add-cafe__actions">
+            <button
+              className="add-cafe__change-button"
+              type="button"
+              disabled={isSaving}
+              onClick={() => {
+                setSelectedCafe(null);
+                setSaveError("");
+              }}
+            >
+              Change Café
+            </button>
+            <button
+              className="add-cafe__confirm-button"
+              type="button"
+              disabled={isSaving}
+              onClick={handleAddCafe}
+            >
+              {isSaving ? "Adding Café..." : "Add This Café"}
+            </button>
+          </div>
+          {saveError && (
+            <p className="add-cafe__error" role="alert">
+              {saveError}
+            </p>
+          )}
         </div>
       )}
     </div>

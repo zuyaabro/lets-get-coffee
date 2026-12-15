@@ -8,7 +8,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import { useEffect } from "react";
 import { UserProfileWithKey } from "./pages/UserProfile";
-import AddCafe from "./pages/AddCafe";
+import AddCafe from "./pages/AddCafe/AddCafe";
 import AboutSection from "./components/AboutSection/AboutSection";
 import Footer from "./components/Footer/Footer";
 import Explore from "./components/Explore/Explore";

@@ -1,0 +1,172 @@
+.add-cafe {
+  padding: 3rem 2rem;
+
+  &__title {
+    font-family: "Sono", sans-serif;
+    font-size: 3rem;
+    font-weight: 600;
+    color: #533416;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  &__description {
+    font-family: "Sono", sans-serif;
+    font-size: 0.875rem;
+    color: #674747;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  &__search {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 600px;
+    margin: 0 auto 2rem;
+
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 1rem;
+
+      font-family: "Sono", sans-serif;
+      font-size: 0.875rem;
+      color: #302437;
+
+      background-color: #fffdf8;
+      border: 2px solid #302437;
+      box-shadow: 4px 4px 0 #b6a690;
+
+      &:focus {
+        outline: 1px solid #925414;
+      }
+
+      &::placeholder {
+        color: #86796b;
+      }
+    }
+  }
+
+  &__suggestions {
+    list-style: none;
+    padding: 0;
+    max-width: 600px;
+    margin: 2rem auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__suggestion {
+    width: 100%;
+    padding: 1.5rem;
+    text-align: left;
+
+    background-color: #fffdf8;
+    border: 2px solid #302437;
+    box-shadow: 4px 4px 0 #b6a690;
+
+    font-family: "Sono", sans-serif;
+    cursor: pointer;
+
+    transition:
+      transform 0.3s ease,
+      box-shadow 0.3s ease,
+      background-color 0.3s ease;
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 6px 6px 0 #b6a690;
+      background-color: #f5efe5;
+    }
+  }
+
+  &__selected {
+    background-color: #fffdf8;
+    border: 2px solid #302437;
+    box-shadow: 6px 6px 0 #b6a690;
+
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 2rem;
+    box-sizing: border-box;
+    text-align: left;
+  }
+
+  &__selected-label {
+    display: block;
+    font-family: "Sono", sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #925414;
+    margin-bottom: 1rem;
+  }
+
+  &__selected-name {
+    font-family: "Sublima-ExtraBold", sans-serif;
+    font-size: 2rem;
+    color: #302437;
+    margin: 0 0 1rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  &__change-button,
+  &__confirm-button {
+    padding: 0.875rem 1rem;
+    font-family: "Sono", sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border: 2px solid #302437;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  &__change-button {
+    background-color: transparent;
+    color: #302437;
+
+    &:hover:not(:disabled) {
+      background-color: #302437;
+      color: #fffdf8;
+    }
+  }
+
+  &__confirm-button {
+    background-color: #302437;
+    color: #fffdf8;
+
+    &:hover:not(:disabled) {
+      background-color: #fffdf8;
+      color: #302437;
+    }
+  }
+
+  &__message,
+  &__error {
+    font-family: "Sono", sans-serif;
+    font-size: 0.875rem;
+    text-align: center;
+    margin: 1rem auto;
+  }
+
+  &__message {
+    color: #675471;
+  }
+
+  &__error {
+    color: #a83232;
+  }
+}
