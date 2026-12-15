@@ -16,6 +16,7 @@ type CafeCardProps = {
   id: number;
   name: string;
   city: string;
+  address: string | null;
 };
 
 const coffeeImages = [
@@ -32,7 +33,7 @@ const coffeeImages = [
   coffee11,
 ];
 
-function CafeCard({ id, name, city }: CafeCardProps) {
+function CafeCard({ id, name, city, address }: CafeCardProps) {
   const coffeeImage = coffeeImages[(id - 1) % coffeeImages.length];
 
   return (
@@ -40,7 +41,9 @@ function CafeCard({ id, name, city }: CafeCardProps) {
       <div className="cafe-card">
         <h3 className="cafe-card__name">{name}</h3>
         <p className="cafe-card__city">{city}</p>
-
+        <p className="cafe-card__address">
+          {address ?? "Address not available"}
+        </p>
         <img src={coffeeImage} alt="" className="cafe-card__image" />
       </div>
     </Link>

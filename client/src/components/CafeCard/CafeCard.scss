@@ -57,4 +57,14 @@
     opacity: 0;
     transition: opacity 0.4s ease;
   }
+
+  &__address {
+    font-family: "Sono", sans-serif;
+    font-size: 0.75rem;
+    color: #675471;
+    line-height: 1.5;
+    text-align: left;
+    margin: 0.5rem 0 0;
+    overflow-wrap: anywhere;
+  }
 }

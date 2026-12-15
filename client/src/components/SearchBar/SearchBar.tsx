@@ -40,6 +40,7 @@ function SearchBar({ cafes }: SearchBarProps) {
             id={cafe.id}
             name={cafe.name}
             city={cafe.city}
+            address={cafe.address}
           />
         ))}
       </div>
