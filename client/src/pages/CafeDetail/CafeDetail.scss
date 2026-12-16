@@ -42,10 +42,23 @@
     p {
       margin: 0;
     }
+
+    @include mobile {
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 0 1.5rem;
+      font-size: 0.8rem;
+      text-align: center;
+      line-height: 1.6;
+    }
   }
 
   &__separator {
     color: #b6a690;
+
+    @include mobile {
+      display: none;
+    }
   }
 
   &__share-button {

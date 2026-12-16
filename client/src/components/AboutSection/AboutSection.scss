@@ -5,12 +5,21 @@
   padding: 6rem 5%;
   font-family: "Sono", sans-serif;
 
+  @include below-desktop {
+    padding: 1rem 5% 3rem;
+  }
+
   &__content {
     display: flex;
     max-width: 1200px;
     margin: 0 auto;
     gap: 4rem;
     align-items: center;
+
+    @include below-desktop {
+      flex-direction: column;
+      gap: 5rem;
+    }
   }
 
   &__title {
@@ -25,6 +34,11 @@
     line-height: 1.8;
     max-width: 600px;
     text-align: left;
+
+    @include below-desktop {
+      max-width: none;
+      width: 100%;
+    }
   }
 
   &__visual {
@@ -41,6 +55,10 @@
         opacity: 1;
         transform: translateY(0);
       }
+    }
+
+    @include below-desktop {
+      width: 85%;
     }
   }
 
@@ -60,11 +78,20 @@
 
   &__tape {
     position: absolute;
-    width: 300px;
-    top: -80px;
-    left: 20rem;
-    transform: rotate(35deg);
+    width: 200px;
+    top: -60px;
+    left: auto;
+    right: -16%;
+    transform: rotate(25deg);
     z-index: 3;
+
+    @include below-desktop {
+      width: 50%;
+      top: -40px;
+      left: auto;
+      right: -10%;
+      transform: rotate(25deg);
+    }
   }
 
   &__image {
@@ -80,8 +107,8 @@
 
   &__annotation {
     position: absolute;
-    top: 52%;
-    left: 65%;
+    top: 65%;
+    left: 50%;
     display: flex;
     align-items: flex-start;
     opacity: 0;
@@ -91,6 +118,10 @@
       transform 0.35s ease;
     pointer-events: none;
     z-index: 2;
+
+    @include below-desktop {
+      display: none;
+    }
   }
 
   &__line {

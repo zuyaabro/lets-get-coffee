@@ -17,8 +17,7 @@ function Hero() {
     <section className="hero">
       <div className="hero__content">
         <h1 className="hero__title">
-          Let's get
-          <span>coffee</span>
+          Let's get <span>coffee</span>
         </h1>
         <p className="hero__description">
           Made for those who love to explore and share cafes.

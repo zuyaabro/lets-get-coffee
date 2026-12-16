@@ -70,4 +70,32 @@
       color: white;
     }
   }
+
+  @include mobile {
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 1.5rem;
+
+    &__brand {
+      font-size: 1.2rem;
+      text-align: center;
+    }
+
+    &__links {
+      width: 100%;
+      min-width: 0;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    &__links a,
+    &__logout {
+      font-size: 0.75rem;
+      padding: 7px 12px;
+      white-space: nowrap;
+    }
+  }
 }

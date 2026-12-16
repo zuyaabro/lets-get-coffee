@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { useAuth } from "../../context/useAuth";
 import "./Login.scss";
+import Footer from "../../components/Footer/Footer";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -51,57 +52,62 @@ function Login() {
   };
 
   return (
-    <div className="login">
-      <div className="login__container">
-        <h1 className="login__title">Welcome Back!</h1>
+    <>
+      <div className="login">
+        <div className="login__container">
+          <h1 className="login__title">Welcome Back!</h1>
 
-        <p className="login__description">
-          Log in to share your coffee experiences.
-        </p>
+          <p className="login__description">
+            Log in to share your coffee experiences.
+          </p>
 
-        <form className="login__form" onSubmit={handleSubmit}>
-          <input
-            className="login__input"
-            type="email"
-            placeholder="Enter your email"
-            aria-label="Email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
+          <form className="login__form" onSubmit={handleSubmit}>
+            <input
+              className="login__input"
+              type="email"
+              placeholder="Enter your email"
+              aria-label="Email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
 
-          <input
-            className="login__input"
-            type="password"
-            placeholder="Enter your password"
-            aria-label="Password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
+            <input
+              className="login__input"
+              type="password"
+              placeholder="Enter your password"
+              aria-label="Password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
 
-          {error && (
-            <p className="login__error" role="alert">
-              {error}
-            </p>
-          )}
-          {success && (
-            <p className="login__success" role="status">
-              {success}
-            </p>
-          )}
+            {error && (
+              <p className="login__error" role="alert">
+                {error}
+              </p>
+            )}
+            {success && (
+              <p className="login__success" role="status">
+                {success}
+              </p>
+            )}
 
-          <button className="login__button" type="submit" disabled={loading}>
-            {loading ? "Logging in..." : "Login"}
-          </button>
-        </form>
+            <button className="login__button" type="submit" disabled={loading}>
+              {loading ? "Logging in..." : "Login"}
+            </button>
+          </form>
 
-        <p className="login__signup">
-          Don't have an account?{" "}
-          <Link className="login__link" to="/signup">
-            Create an account
-          </Link>
-        </p>
+          <p className="login__signup">
+            Don't have an account?{" "}
+            <Link className="login__link" to="/signup">
+              Create an account
+            </Link>
+          </p>
+        </div>
       </div>
-    </div>
+      <div className="login__footer">
+        <Footer />
+      </div>
+    </>
   );
 }
 

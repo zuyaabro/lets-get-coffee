@@ -17,3 +17,9 @@
     @content;
   }
 }
+
+@mixin below-desktop {
+  @media (max-width: ($desktop-width - 1px)) {
+    @content;
+  }
+}

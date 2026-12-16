@@ -2,6 +2,7 @@ import SearchBar from "../../components/SearchBar/SearchBar";
 import { useState, useEffect } from "react";
 import type { Cafe } from "../../types/Cafe";
 import "./CafeList.scss";
+import Footer from "../../components/Footer/Footer";
 
 function CafeList() {
   const [cafes, setCafes] = useState<Cafe[]>([]);
@@ -29,12 +30,17 @@ function CafeList() {
     fetchCafes();
   }, []);
   return (
-    <div className="cafe-list">
-      <h1 className="cafe-list__title">Explore Cafés</h1>
-      {isLoading && <p>Loading cafés...</p>}
-      {error && <p role="alert">{error}</p>}
-      {!isLoading && !error && <SearchBar cafes={cafes} />}
-    </div>
+    <>
+      <div className="cafe-list">
+        <h1 className="cafe-list__title">Explore Cafés</h1>
+        {isLoading && <p>Loading cafés...</p>}
+        {error && <p role="alert">{error}</p>}
+        {!isLoading && !error && <SearchBar cafes={cafes} />}
+      </div>
+      <div className="cafe-list__footer">
+        <Footer />
+      </div>
+    </>
   );
 }
 

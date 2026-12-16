@@ -14,27 +14,48 @@
   min-height: 90vh;
 
   // Mobile
-  @include mobile {
+  @include below-desktop {
     flex-direction: column;
     padding: 2rem 5%;
+    min-height: auto;
+    gap: 2rem;
   }
 
   // Desktop
   @include desktop {
     flex-direction: row;
     padding: 4rem 5%;
+    min-height: 90vh;
   }
 
   &__content {
     flex: 1;
     min-width: 0;
     position: relative;
+
+    @include below-desktop {
+      align-self: flex-start;
+      width: 100%;
+    }
   }
 
   &__illustration {
     flex: 1;
     min-width: 0;
     position: relative;
+
+    @include below-desktop {
+      flex: none;
+      width: 100%;
+      max-width: 650px;
+      min-height: 280px;
+    }
+
+    @include tablet {
+      @include below-desktop {
+        min-height: 420px;
+      }
+    }
   }
 
   &__button {
@@ -72,7 +93,7 @@
     width: 100%;
     transform: translateX(-120px);
 
-    @include mobile {
+    @include below-desktop {
       transform: none;
       justify-content: center;
       gap: 0.5rem;
@@ -93,12 +114,23 @@
     transform: translate(-09%, -18%);
     z-index: 0;
 
-    @include mobile {
-      width: 180px;
+    @include below-desktop {
+      width: 30%;
+      max-width: 180px;
       left: 85%;
-      top: 50%;
+      top: 85%;
       transform: translate(-50%, -50%);
       opacity: 0.5;
+    }
+
+    @include tablet {
+      @include below-desktop {
+        width: 90%;
+        max-width: 300px;
+        top: 25%;
+        left: 100%;
+        transform: translate(-20%, -25%);
+      }
     }
   }
 
@@ -110,11 +142,20 @@
     transform: translate(-90%, -85%);
     z-index: 0;
 
-    @include mobile {
-      width: 100px;
-      left: 05%;
-      top: 0;
-      transform: translate(-40%, -60%);
+    @include below-desktop {
+      width: 20%;
+      max-width: 150px;
+      left: 10%;
+      top: 60%;
+      transform: translate(-30%, -40%);
+    }
+
+    @include tablet {
+      @include below-desktop {
+        top: 0;
+        left: -15%;
+        transform: translate(-30%, 0);
+      }
     }
   }
 
@@ -122,27 +163,54 @@
     position: absolute;
     width: 500px;
     left: -20%;
-    top: 91%;
-    transform: translate(40%, 10%);
+    top: 88%;
+    transform: translate(40%, 2%);
     z-index: 0;
 
-    @include mobile {
-      position: absolute;
-      width: 250px;
-      left: -10%;
-      top: 91%;
-      transform: translate(-10%, 10%);
-      z-index: 0;
+    @include below-desktop {
+      width: 45%;
+      max-width: 280px;
+      left: 30%;
+      top: 75%;
+      transform: translate(-10%, 0);
+    }
+
+    @include tablet {
+      @include below-desktop {
+        width: 45%;
+        max-width: 300px;
+        top: 55%;
+        left: 40%;
+        transform: translate(20%, 20%);
+      }
     }
   }
 
   &__laceBow {
     position: absolute;
-    width: 350px;
-    left: -20%;
-    top: 35%;
-    transform: translate(-20%, 30%) rotate(20deg);
+    width: 340px;
+    left: -18%;
+    top: 40%;
+    transform: translate(-20%, 30%) rotate(15deg);
     z-index: 0;
+
+    @include below-desktop {
+      width: 30%;
+      max-width: 220px;
+      left: 0;
+      top: 73%;
+      transform: translate(-15%, 10%) rotate(20deg);
+    }
+
+    @include tablet {
+      @include below-desktop {
+        width: 35%;
+        max-width: 220px;
+        top: 45%;
+        left: -5%;
+        transform: translate(-15%, 10%) rotate(20deg);
+      }
+    }
   }
 
   &__vintageCassette {
@@ -161,6 +229,23 @@
     left: 45%;
     transform: translate(-25%, -100%);
     z-index: 0;
+
+    @include below-desktop {
+      width: 40%;
+      max-width: 250px;
+      top: 60%;
+      left: 40%;
+      transform: translate(-20%, -30%) rotate(-5deg);
+    }
+
+    @include tablet {
+      @include below-desktop {
+        width: 40%;
+        top: 0;
+        left: 65%;
+        transform: translate(-15%, -80%) rotate(-5deg);
+      }
+    }
   }
 
   &__title {
@@ -177,6 +262,14 @@
     span {
       display: block;
       color: #cb603a;
+
+      @include below-desktop {
+        display: inline;
+      }
+    }
+    @include below-desktop {
+      font-size: clamp(1.8rem, 6vw, 4rem);
+      white-space: nowrap;
     }
   }
   &__description {

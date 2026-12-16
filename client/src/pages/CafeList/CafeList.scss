@@ -9,4 +9,19 @@
     text-align: center;
     margin-bottom: 2rem;
   }
+
+  &__footer {
+    .footer {
+      background-color: #ffffff;
+      color: #4d352b;
+
+      a {
+        color: #4d352b;
+      }
+
+      &__text {
+        color: #4d352b;
+      }
+    }
+  }
 }

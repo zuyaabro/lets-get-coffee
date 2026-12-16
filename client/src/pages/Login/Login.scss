@@ -1,8 +1,10 @@
+@use "../../styles/partials/mixins" as *;
+
 .login {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 75vh;
+  min-height: 80vh;
   padding: 3rem 1.5rem;
 
   &__container {
@@ -120,5 +122,20 @@
 
   &__success {
     color: #3e7045;
+  }
+
+  &__footer {
+    .footer {
+      background-color: #ffffff;
+      color: #4d352b;
+
+      a {
+        color: #4d352b;
+      }
+
+      &__text {
+        color: #4d352b;
+      }
+    }
   }
 }
