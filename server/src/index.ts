@@ -127,7 +127,7 @@ app.get("/api/cafes/search", async (req, res) => {
       });
     }
 
-    geoapifyUrl.searchParams.set("filter", `circle:${lon},${lat},10000`);
+    geoapifyUrl.searchParams.set("filter", `circle:${lon},${lat},25000`);
 
     const response = await fetch(geoapifyUrl);
 
