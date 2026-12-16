@@ -6,11 +6,23 @@ import archCafe from "../../assets/images/archCafe.jpg";
 import { Link } from "react-router";
 import type { Cafe } from "../../types/Cafe";
 
-const cafeImages: Record<number, string> = {
-  2: columbusCafe,
-  3: rythmZero,
-  1: archCafe,
-};
+const favouriteCafes = [
+  {
+    name: "Columbus Café & Co",
+    address: "99 John Street",
+    image: columbusCafe,
+  },
+  {
+    name: "Rhythm Zero",
+    address: "328 Bleecker St",
+    image: rythmZero,
+  },
+  {
+    name: "The Arch Café",
+    address: "293 Augusta Avenue",
+    image: archCafe,
+  },
+];
 
 function Explore() {
   const [cafes, setCafes] = useState<Cafe[]>([]);
@@ -39,13 +51,23 @@ function Explore() {
     fetchCafes();
   }, []);
 
+  const matchedFavourites = favouriteCafes.flatMap((favourite) => {
+    const cafe = cafes.find(
+      (cafe) =>
+        cafe.name.toLowerCase() === favourite.name.toLowerCase() &&
+        cafe.address?.toLowerCase().includes(favourite.address.toLowerCase()),
+    );
+
+    return cafe ? [{ ...cafe, image: favourite.image }] : [];
+  });
+
   return (
     <section className="explore">
       <h2 className="explore__title">Personal Favourites</h2>
       {isLoading && <p>Loading cafés...</p>}
       {error && <p role="alert">{error}</p>}
       <div className="explore__grid">
-        {cafes.slice(0, 3).map((cafe) => (
+        {matchedFavourites.map((cafe) => (
           <div className="explore__card" key={cafe.id}>
             <div className="explore__card-content">
               <span className="explore__card-label"> COFFEE DIARY</span>
@@ -59,7 +81,7 @@ function Explore() {
             </div>
 
             <img
-              src={cafeImages[cafe.id]}
+              src={cafe.image}
               alt={cafe.name}
               className="explore__card-image"
             />
