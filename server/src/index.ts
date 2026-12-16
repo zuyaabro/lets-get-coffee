@@ -12,6 +12,7 @@ import cloudinary from "./cloudinary.js";
 import { fileTypeFromBuffer } from "file-type";
 
 const app = express();
+const PORT = Number(process.env.PORT) || 3000;
 const sessionSecret = process.env.SESSION_SECRET;
 
 if (!sessionSecret) {
@@ -41,7 +42,7 @@ app.use(
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: process.env.CLIENT_URL,
     credentials: true,
   }),
 );
@@ -88,8 +89,6 @@ app.get("/api/cafes/search", async (req, res) => {
   geoapifyUrl.searchParams.set("categories", "catering");
   geoapifyUrl.searchParams.set("name", searchTerm);
   geoapifyUrl.searchParams.set("limit", "20");
-
-  //geoapifyUrl.searchParams.set("filter", "circle:-79.3832,43.6532,10000");
 
   geoapifyUrl.searchParams.set("apiKey", apiKey);
 
@@ -863,8 +862,6 @@ app.post(
     }
   },
 );
-
-const PORT = 3000;
 
 app.post("/api/auth/signup", async (req, res) => {
   const { username, email, password } = req.body;

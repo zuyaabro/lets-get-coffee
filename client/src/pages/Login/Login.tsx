@@ -1,3 +1,4 @@
+import { API_URL } from "../../config/api";
 import { Link, useNavigate } from "react-router";
 import { useState } from "react";
 import type { SubmitEvent } from "react";
@@ -21,7 +22,7 @@ function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:3000/api/auth/login", {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
         method: "POST",
         credentials: "include",
         headers: {

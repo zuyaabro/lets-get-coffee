@@ -1,3 +1,4 @@
+import { API_URL } from "../../config/api";
 import type { Review } from "../../types/Review";
 import { useAuth } from "../../context/useAuth";
 import { useState } from "react";
@@ -27,13 +28,10 @@ function ReviewCard({ review, onReviewDeleted }: ReviewCardProps) {
     setIsDeleting(true);
 
     try {
-      const response = await fetch(
-        `http://localhost:3000/api/reviews/${review.id}`,
-        {
-          method: "DELETE",
-          credentials: "include",
-        },
-      );
+      const response = await fetch(`${API_URL}/api/reviews/${review.id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
 
       if (!response.ok) {
         throw new Error("Unable to delete review");

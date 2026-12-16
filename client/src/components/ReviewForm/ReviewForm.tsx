@@ -1,3 +1,4 @@
+import { API_URL } from "../../config/api";
 import { useRef, useState, type SubmitEvent } from "react";
 import "./ReviewForm.scss";
 
@@ -35,7 +36,7 @@ function ReviewForm({ cafeId, onReviewPublished }: ReviewFormProps) {
     setSubmitSuccess(false);
 
     try {
-      const response = await fetch("http://localhost:3000/api/reviews", {
+      const response = await fetch(`${API_URL}/api/reviews`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -60,7 +61,7 @@ function ReviewForm({ cafeId, onReviewPublished }: ReviewFormProps) {
         });
 
         const photoResponse = await fetch(
-          `http://localhost:3000/api/reviews/${createdReview.id}/photos`,
+          `${API_URL}/api/reviews/${createdReview.id}/photos`,
           {
             method: "POST",
             credentials: "include",

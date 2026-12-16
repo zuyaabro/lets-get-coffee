@@ -1,3 +1,4 @@
+import { API_URL } from "../../config/api";
 import "./Explore.scss";
 import { useState, useEffect } from "react";
 import columbusCafe from "../../assets/images/columbusCafe.jpg";
@@ -32,7 +33,7 @@ function Explore() {
   useEffect(() => {
     const fetchCafes = async () => {
       try {
-        const response = await fetch("http://localhost:3000/api/cafes");
+        const response = await fetch(`${API_URL}/api/cafes`);
 
         if (!response.ok) {
           throw new Error("Error fetching new cafes");

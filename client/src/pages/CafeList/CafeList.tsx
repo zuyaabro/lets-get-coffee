@@ -1,3 +1,4 @@
+import { API_URL } from "../../config/api";
 import SearchBar from "../../components/SearchBar/SearchBar";
 import { useState, useEffect } from "react";
 import type { Cafe } from "../../types/Cafe";
@@ -12,7 +13,7 @@ function CafeList() {
   useEffect(() => {
     const fetchCafes = async () => {
       try {
-        const response = await fetch("http://localhost:3000/api/cafes");
+        const response = await fetch(`${API_URL}/api/cafes`);
 
         if (!response.ok) {
           throw new Error("Failed to fetch cafes");

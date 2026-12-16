@@ -1,3 +1,4 @@
+import { API_URL } from "../config/api";
 import { useState, useEffect } from "react";
 import type { UserProfile as UserProfileType } from "../types/UserProfile";
 import { useAuth } from "../context/useAuth";
@@ -28,7 +29,7 @@ function UserProfile() {
       setUser(null);
 
       try {
-        const response = await fetch(`http://localhost:3000/api/users/${id}`, {
+        const response = await fetch(`${API_URL}/api/users/${id}`, {
           signal: controller.signal,
         });
 
@@ -63,7 +64,7 @@ function UserProfile() {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      const response = await fetch(`http://localhost:3000/api/users/${id}`, {
+      const response = await fetch(`${API_URL}/api/users/${id}`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -100,7 +101,7 @@ function UserProfile() {
       formData.append("image", selectedImage);
 
       const response = await fetch(
-        `http://localhost:3000/api/users/${id}/profile-picture`,
+        `${API_URL}/api/users/${id}/profile-picture`,
         {
           method: "PATCH",
           credentials: "include",

@@ -1,3 +1,4 @@
+import { API_URL } from "./config/api";
 import "./app.scss";
 import { Routes, Route } from "react-router";
 import Hero from "./components/Hero/Hero";
@@ -17,7 +18,7 @@ function App() {
   useEffect(() => {
     const fetchMessage = async () => {
       try {
-        const response = await fetch("http://localhost:3000/api/hello");
+        const response = await fetch(`${API_URL}/api/hello`);
 
         if (!response.ok) {
           throw new Error("Failed to fetch message");

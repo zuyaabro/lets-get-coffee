@@ -1,3 +1,4 @@
+import { API_URL } from "../../config/api";
 import { Link } from "react-router";
 import { useAuth } from "../../context/useAuth";
 import { useState } from "react";
@@ -9,7 +10,7 @@ function NavBar() {
   const handleLogout = async () => {
     setLogoutError(null);
     try {
-      const response = await fetch("http://localhost:3000/api/auth/logout", {
+      const response = await fetch(`${API_URL}/api/auth/logout`, {
         method: "POST",
         credentials: "include",
       });

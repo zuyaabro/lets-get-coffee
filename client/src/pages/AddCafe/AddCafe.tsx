@@ -1,3 +1,4 @@
+import { API_URL } from "../../config/api";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import type { SubmitEvent } from "react";
@@ -43,7 +44,7 @@ function AddCafe() {
         setIsLoading(true);
         setSearchError("");
         const response = await fetch(
-          `http://localhost:3000/api/cafes/search?q=${encodeURIComponent(searchTerm.trim())}&city=${encodeURIComponent(city.trim())}`,
+          `${API_URL}/api/cafes/search?q=${encodeURIComponent(searchTerm.trim())}&city=${encodeURIComponent(city.trim())}`,
           { signal: controller.signal },
         );
 
@@ -86,7 +87,7 @@ function AddCafe() {
     setIsSaving(true);
 
     try {
-      const response = await fetch("http://localhost:3000/api/cafes", {
+      const response = await fetch(`${API_URL}/api/cafes`, {
         method: "POST",
         credentials: "include",
         headers: {
@@ -124,7 +125,7 @@ function AddCafe() {
     setManualError("");
     setIsManualSaving(true);
     try {
-      const response = await fetch("http://localhost:3000/api/cafes/manual", {
+      const response = await fetch(`${API_URL}/api/cafes/manual`, {
         method: "POST",
         credentials: "include",
         headers: {

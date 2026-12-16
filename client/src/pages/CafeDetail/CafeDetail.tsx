@@ -1,3 +1,4 @@
+import { API_URL } from "../../config/api";
 import { useParams, Link } from "react-router";
 import { useState, useEffect } from "react";
 import type { Cafe } from "../../types/Cafe";
@@ -38,7 +39,7 @@ function CafeDetail() {
       setCafe(null);
 
       try {
-        const response = await fetch(`http://localhost:3000/api/cafes/${id}`, {
+        const response = await fetch(`${API_URL}/api/cafes/${id}`, {
           signal: controller.signal,
         });
 
@@ -78,12 +79,9 @@ function CafeDetail() {
       setReviews([]);
 
       try {
-        const response = await fetch(
-          `http://localhost:3000/api/cafes/${id}/reviews`,
-          {
-            signal: controller.signal,
-          },
-        );
+        const response = await fetch(`${API_URL}/api/cafes/${id}/reviews`, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
           throw new Error("Failed to fetch reviews");
