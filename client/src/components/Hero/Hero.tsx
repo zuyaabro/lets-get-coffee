@@ -9,8 +9,8 @@ import discoBall from "../../assets/images/discoBall.png";
 import buildingTower from "../../assets/images/empireBuilding.png";
 import tabbyCat from "../../assets/images/tabbyCat.png";
 import laceBow from "../../assets/images/lace.png";
-//import vintageCassette from "../../assets/images/positiveNote.png";
 import silverTape from "../../assets/images/vintageTape.png";
+import { Link } from "react-router";
 
 function Hero() {
   return (
@@ -24,8 +24,13 @@ function Hero() {
           Made for those who love to explore and share cafes.
         </p>
         <div className="hero__button">
-          <button className="hero__button-explore">Explore</button>
-          <button className="hero__button-add">Sign Up</button>
+          <Link to="/cafes" className="hero__button-explore">
+            Explore
+          </Link>
+
+          <Link to="/signup" className="hero__button-add">
+            Sign Up
+          </Link>
         </div>
       </div>
       <div className="hero__illustration">
@@ -38,11 +43,6 @@ function Hero() {
           <img src={discoBall} alt="Disco Ball" className="hero__discoball" />
           <img src={tabbyCat} alt="Tabby Cat" className="hero__tabby-cat" />
           <img src={laceBow} alt="lace bow" className="hero__laceBow" />
-          {/* <img
-            src={vintageCassette}
-            alt="Vintage Cassette"
-            className="hero__vintageCassette"
-          /> */}
           <img
             src={silverTape}
             alt="Silver Tape"

@@ -1,0 +1,123 @@
+.signup {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 65vh;
+  padding: 3rem 1.5rem;
+
+  &__container {
+    width: 100%;
+    max-width: 450px;
+    box-sizing: border-box;
+    background-color: #fffdf8;
+    border: 2px solid #302437;
+    box-shadow: 6px 6px 0 #b6a690;
+    padding: 2rem;
+  }
+
+  &__title {
+    font-family: "Sono", sans-serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: #533416;
+    text-align: center;
+    margin: 0 0 1rem;
+  }
+
+  &__description {
+    font-family: "Sono", sans-serif;
+    font-size: 0.875rem;
+    color: #675471;
+    text-align: center;
+    line-height: 1.5;
+    margin: 0 0 2rem;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 1rem;
+    font-family: "Sono", sans-serif;
+    font-size: 0.875rem;
+    color: #302437;
+    background-color: #fffdf8;
+    border: 2px solid #302437;
+    box-shadow: 4px 4px 0 #b6a690;
+
+    &:focus {
+      outline: 1px solid #925414;
+    }
+
+    &::placeholder {
+      color: #86796b;
+    }
+  }
+
+  &__button {
+    padding: 1rem;
+    margin-top: 0.5rem;
+    font-family: "Sono", sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background-color: #302437;
+    color: #fffdf8;
+    border: 2px solid #302437;
+    cursor: pointer;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+
+    &:hover:not(:disabled) {
+      background-color: #fffdf8;
+      color: #302437;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  &__login {
+    font-family: "Sono", sans-serif;
+    font-size: 0.75rem;
+    color: #675471;
+    text-align: center;
+    line-height: 1.5;
+    margin-top: 2rem;
+  }
+
+  &__link {
+    color: #925414;
+    font-weight: 600;
+    text-decoration: underline;
+    transition: color 0.3s ease;
+
+    &:hover {
+      color: #302437;
+    }
+  }
+
+  &__error,
+  &__success {
+    font-family: "Sono", sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    text-align: center;
+    margin: 0.5rem 0;
+  }
+
+  &__error {
+    color: #a83232;
+  }
+
+  &__success {
+    color: #3e7045;
+  }
+}
