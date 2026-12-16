@@ -1,4 +1,6 @@
 import "dotenv/config";
+import helmet from "helmet";
+import { rateLimit } from "express-rate-limit";
 import express from "express";
 import cors from "cors";
 import pool from "./db.js";
@@ -13,17 +15,30 @@ import { fileTypeFromBuffer } from "file-type";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+const isProduction = process.env.NODE_ENV === "production";
 const sessionSecret = process.env.SESSION_SECRET;
+const clientUrl = process.env.CLIENT_URL;
 
-if (!sessionSecret) {
-  throw new Error("SESSION SECRET is missing");
+if (!clientUrl) {
+  throw new Error("CLIENT_URL is missing");
 }
+
+if (isProduction) {
+  app.set("trust proxy", 1);
+}
+
+if (!sessionSecret || sessionSecret.length < 32) {
+  throw new Error("SESSION_SECRET must be at least 32 characters long");
+}
+
 const PgSession = connectPgSimple(session);
 
 const sessionStore = new PgSession({
   pool: pool,
   createTableIfMissing: true,
 });
+
+app.use(helmet());
 
 app.use(
   session({
@@ -33,7 +48,7 @@ app.use(
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: false,
+      secure: isProduction,
       sameSite: "lax",
       maxAge: 1000 * 60 * 60 * 24,
     },
@@ -42,18 +57,64 @@ app.use(
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL,
+    origin: clientUrl,
     credentials: true,
   }),
 );
 
 app.use(express.json());
 
+app.use((req, res, next) => {
+  const writeMethods = ["POST", "PATCH", "PUT", "DELETE"];
+
+  if (writeMethods.includes(req.method)) {
+    const origin = req.headers.origin;
+
+    if (!origin || origin !== clientUrl) {
+      return res.status(403).json({
+        error: "Request origin is not allowed",
+      });
+    }
+  }
+
+  next();
+});
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: "Too many attempts. Please try again in 15 minutes.",
+  },
+});
+
+const searchLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: "Too many searches. Please try again later.",
+  },
+});
+
+const writeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: "Too many requests. Please try again later.",
+  },
+});
+
 app.get("/api/hello", (req, res) => {
   res.json({ message: "Hello from the coffee blog backend!" });
 });
 
-app.get("/api/cafes/search", async (req, res) => {
+app.get("/api/cafes/search", searchLimiter, async (req, res) => {
   const { q, city } = req.query;
 
   if (typeof q !== "string" || !q.trim()) {
@@ -184,7 +245,7 @@ app.get("/api/cafes/search", async (req, res) => {
   }
 });
 
-app.post("/api/cafes", async (req, res) => {
+app.post("/api/cafes", writeLimiter, async (req, res) => {
   if (!req.session.userId) {
     return res.status(401).json({
       error: "You must be logged in to add a café",
@@ -286,7 +347,7 @@ function normalizeStreet(address: string): string {
   return normalizeAddress(street);
 }
 
-app.post("/api/cafes/manual", async (req, res) => {
+app.post("/api/cafes/manual", writeLimiter, async (req, res) => {
   if (!req.session.userId) {
     return res.status(401).json({
       error: "You must be logged in to add a café",
@@ -391,7 +452,7 @@ app.get("/api/cafes/:id", async (req, res) => {
   }
 });
 
-app.post("/api/reviews", async (req, res) => {
+app.post("/api/reviews", writeLimiter, async (req, res) => {
   if (!req.session.userId) {
     return res.status(401).json({
       error: "You must be logged in to write a review",
@@ -488,7 +549,7 @@ app.post("/api/reviews", async (req, res) => {
   }
 });
 
-app.patch("/api/reviews/:id", async (req, res) => {
+app.patch("/api/reviews/:id", writeLimiter, async (req, res) => {
   if (!req.session.userId) {
     return res.status(401).json({
       error: "You must be logged in to edit a review",
@@ -589,7 +650,7 @@ app.patch("/api/reviews/:id", async (req, res) => {
   }
 });
 
-app.delete("/api/reviews/:id", async (req, res) => {
+app.delete("/api/reviews/:id", writeLimiter, async (req, res) => {
   if (!req.session.userId) {
     return res.status(401).json({
       error: "You must be logged in to delete a review",
@@ -721,6 +782,7 @@ app.get("/api/cafes/:id/reviews", async (req, res) => {
 
 app.post(
   "/api/reviews/:id/photos",
+  writeLimiter,
   async (req, res, next) => {
     if (!req.session.userId) {
       return res.status(401).json({
@@ -863,7 +925,7 @@ app.post(
   },
 );
 
-app.post("/api/auth/signup", async (req, res) => {
+app.post("/api/auth/signup", authLimiter, async (req, res) => {
   const { username, email, password } = req.body;
 
   if (
@@ -925,7 +987,7 @@ app.post("/api/auth/signup", async (req, res) => {
   }
 });
 
-app.post("/api/auth/login", async (req, res) => {
+app.post("/api/auth/login", authLimiter, async (req, res) => {
   const { email, password } = req.body;
 
   if (
@@ -1055,7 +1117,7 @@ app.get("/api/users/:id", async (req, res) => {
   }
 });
 
-app.patch("/api/users/:id", async (req, res) => {
+app.patch("/api/users/:id", writeLimiter, async (req, res) => {
   if (!req.session.userId) {
     return res.status(401).json({
       error: "Not Authenticated",
@@ -1114,6 +1176,7 @@ app.patch("/api/users/:id", async (req, res) => {
 
 app.patch(
   "/api/users/:id/profile-picture",
+  writeLimiter,
   (req, res, next) => {
     if (!req.session.userId) {
       return res.status(401).json({
