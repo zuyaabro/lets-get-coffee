@@ -4,7 +4,7 @@ import Hero from "./components/Hero/Hero";
 import Navbar from "./components/NavBar/NavBar";
 import CafeDetail from "./pages/CafeDetail/CafeDetail";
 import CafeList from "./pages/CafeList/CafeList";
-import Login from "./pages/Login";
+import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup";
 import { useEffect } from "react";
 import { UserProfileWithKey } from "./pages/UserProfile";
