@@ -260,6 +260,113 @@ app.post("/api/cafes", async (req, res) => {
   }
 });
 
+function normalizeAddress(address: string): string {
+  return address
+    .toLowerCase()
+    .replace(/[.,]/g, "")
+    .replace(/\bstreet\b/g, "st")
+    .replace(/\bavenue\b/g, "ave")
+    .replace(/\broad\b/g, "rd")
+    .replace(/\bboulevard\b/g, "blvd")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizeCity(city: string): string {
+  const normalized = city.toLowerCase().trim().replace(/\s+/g, " ");
+
+  if (normalized === "new york city" || normalized === "nyc") {
+    return "new york";
+  }
+
+  return normalized;
+}
+
+function normalizeStreet(address: string): string {
+  const street = address.split(",")[0] ?? "";
+  return normalizeAddress(street);
+}
+
+app.post("/api/cafes/manual", async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({
+      error: "You must be logged in to add a café",
+    });
+  }
+
+  const { name, city, address } = req.body;
+
+  if (
+    typeof name !== "string" ||
+    !name.trim() ||
+    typeof city !== "string" ||
+    !city.trim() ||
+    typeof address !== "string" ||
+    !address.trim()
+  ) {
+    return res.status(400).json({
+      error: "Café name, city, and address are required",
+    });
+  }
+
+  const cleanName = name.trim();
+  const cleanCity = city.trim();
+  const cleanAddress = address.trim();
+
+  if (
+    cleanName.length > 255 ||
+    cleanCity.length > 255 ||
+    cleanAddress.length > 255
+  ) {
+    return res.status(400).json({
+      error: "Name, city, and address must be 255 characters or less",
+    });
+  }
+
+  const normalizedName = cleanName.toLowerCase();
+  const normalizedCity = normalizeCity(cleanCity);
+  const normalizedStreet = normalizeStreet(cleanAddress);
+
+  try {
+    const existingCafes = await pool.query(
+      `SELECT id, name, city, address
+   FROM cafes
+   WHERE LOWER(name) = $1`,
+      [normalizedName],
+    );
+
+    const duplicateCafe = existingCafes.rows.find(
+      (cafe) =>
+        normalizeCity(cafe.city) === normalizedCity &&
+        normalizeStreet(cafe.address ?? "") === normalizedStreet,
+    );
+
+    if (duplicateCafe) {
+      return res.status(200).json({
+        id: duplicateCafe.id,
+        alreadyExists: true,
+      });
+    }
+    const newCafe = await pool.query(
+      `INSERT INTO cafes (name, city, address)
+   VALUES ($1, $2, $3)
+   RETURNING id`,
+      [cleanName, cleanCity, cleanAddress],
+    );
+
+    return res.status(201).json({
+      id: newCafe.rows[0].id,
+      alreadyExists: false,
+    });
+  } catch (error) {
+    console.error("Error adding manual café:", error);
+
+    return res.status(500).json({
+      error: "Unable to add café right now",
+    });
+  }
+});
+
 app.get("/api/cafes", async (req, res) => {
   try {
     const result = await pool.query("SELECT * FROM cafes");
