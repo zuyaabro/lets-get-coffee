@@ -1,18 +1,54 @@
 import "./Hero.scss";
-import vintageFrame from "../../assets/images/Ornate Aged Gold Rococo Frame.png";
-import coffeeBean from "../../assets/images/Floating Roasted Coffee Beans.png";
-import verticalFrame from "../../assets/images/Transparent Ornate Antique Gold Frame.png";
-import circleFrame from "../../assets/images/Ornate Antique Gold Frame.png";
-import mokaPot from "../../assets/images/mokaPot.png";
-import latteCup from "../../assets/images/latteCup.png";
-import discoBall from "../../assets/images/discoBall.png";
-import buildingTower from "../../assets/images/empireBuilding.png";
-import tabbyCat from "../../assets/images/tabbyCat.png";
-import laceBow from "../../assets/images/lace.png";
-import silverTape from "../../assets/images/vintageTape.png";
+import vintageFrame from "../../assets/images/vintageFrame.webp";
+import coffeeBean from "../../assets/images/coffeeBean.webp";
+import verticalFrame from "../../assets/images/verticalFrame.webp";
+import circleFrame from "../../assets/images/circleFrame.webp";
+import mokaPot from "../../assets/images/mokaPot.webp";
+import latteCup from "../../assets/images/latteCup.webp";
+import discoBall from "../../assets/images/discoBall.webp";
+import buildingTower from "../../assets/images/empireBuilding.webp";
+import tabbyCat from "../../assets/images/tabbyCat.webp";
+import laceBow from "../../assets/images/lace.webp";
+import silverTape from "../../assets/images/vintageTape.webp";
 import { Link } from "react-router";
+import { useState, useEffect } from "react";
 
 function Hero() {
+  const [imagesLoaded, setImagesLoaded] = useState(false);
+
+  useEffect(() => {
+    const heroImages = [
+      vintageFrame,
+      coffeeBean,
+      verticalFrame,
+      circleFrame,
+      mokaPot,
+      latteCup,
+      discoBall,
+      buildingTower,
+      tabbyCat,
+      laceBow,
+      silverTape,
+    ];
+
+    const loadImages = heroImages.map((src) => {
+      return new Promise<void>((resolve) => {
+        const image = new Image();
+
+        image.onload = () => resolve();
+        image.onerror = () => resolve();
+
+        image.src = src;
+      });
+    });
+
+    const preloadImages = async () => {
+      await Promise.all(loadImages);
+      setImagesLoaded(true);
+    };
+
+    preloadImages();
+  }, []);
   return (
     <section className="hero">
       <div className="hero__content">
@@ -32,7 +68,11 @@ function Hero() {
           </Link>
         </div>
       </div>
-      <div className="hero__illustration">
+      <div
+        className={`hero__illustration ${
+          imagesLoaded ? "hero__illustration--loaded" : ""
+        }`}
+      >
         <div className="hero_backgroundImages">
           <img
             src={buildingTower}
