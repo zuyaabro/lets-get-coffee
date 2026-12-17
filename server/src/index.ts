@@ -158,6 +158,8 @@ app.get("/api/cafes/search", searchLimiter, async (req, res) => {
   const geocodingUrl = new URL("https://api.geoapify.com/v1/geocode/search");
 
   geocodingUrl.searchParams.set("text", cleanCity);
+  geocodingUrl.searchParams.set("type", "city");
+  geocodingUrl.searchParams.set("bias", "countrycode:none");
   geocodingUrl.searchParams.set("apiKey", apiKey);
 
   const geoapifyUrl = new URL("https://api.geoapify.com/v2/places");
