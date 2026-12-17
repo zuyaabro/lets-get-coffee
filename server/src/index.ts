@@ -1,3 +1,5 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import "dotenv/config";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
@@ -19,6 +21,11 @@ const isProduction = process.env.NODE_ENV === "production";
 const sessionSecret = process.env.SESSION_SECRET;
 const clientUrl = process.env.CLIENT_URL;
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const clientDistPath = path.resolve(__dirname, "../../client/dist");
+
 if (!clientUrl) {
   throw new Error("CLIENT_URL is missing");
 }
@@ -38,7 +45,15 @@ const sessionStore = new PgSession({
   createTableIfMissing: true,
 });
 
-app.use(helmet());
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        imgSrc: ["'self'", "data:", "blob:", "https://res.cloudinary.com"],
+      },
+    },
+  }),
+);
 
 app.use(
   session({
@@ -1339,6 +1354,14 @@ app.use(
     next(error);
   },
 );
+
+if (isProduction) {
+  app.use(express.static(clientDistPath));
+
+  app.get(/^(?!\/api(?:\/|$)).*/, (req, res) => {
+    res.sendFile(path.join(clientDistPath, "index.html"));
+  });
+}
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
