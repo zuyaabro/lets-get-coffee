@@ -1,4 +1,6 @@
-# Let's Get Coffee | [Check it out!](https://letsgetcoffee.onrender.com/)
+# Let's Get Coffee
+
+## [Check it out!](https://letsgetcoffee.onrender.com/)
 
 A full-stack cafe discovery and review platform that allows users to discover cafes, share their experiences, and explore recommendations.
 
@@ -297,6 +299,8 @@ Live application: [Let's Get Coffee](https://letsgetcoffee.onrender.com/)
 
 The application has been tested manually through API requests and browser-based interactions to verify core functionality and error handling.
 
+- Error and happy path testing.
+
 ### Backend Testing (API Requests)
 
 Backend testing was conducted using curl and PostgreSQL queries.
@@ -470,10 +474,10 @@ Loading, error, and success messages provide feedback throughout core user inter
 
 ## Future Improvements
 
-- [ ] Implement city autocomplete to allow users to select a specific city, province/state, and country.
-- [ ] Implement accent-insensitive cafe searching.
-- [ ] Make cafe cards consistent in height across the Explore Cafes page.
-- [ ] Introduce dedicated user profile pages and personal review histories.
-- [ ] Allow users to edit their published reviews through the interface.
-- [ ] Introduce advanced cafe filtering and sorting.
-- [ ] Implement automated frontend and backend testing.
+- Implement city autocomplete to allow users to select a specific city, province/state, and country.
+- Implement accent-insensitive cafe searching.
+- Make cafe cards consistent in height across the Explore Cafes page.
+- Introduce dedicated user profile pages and personal review histories.
+- Allow users to edit their published reviews through the interface.
+- Introduce advanced cafe filtering and sorting.
+- Implement automated frontend and backend testing.
