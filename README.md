@@ -1,6 +1,6 @@
-# Let's Get Coffee | [Visit Site](https://letsgetcoffee.onrender.com/)
+# Let's Get Coffee | [Check it out!](https://letsgetcoffee.onrender.com/)
 
-A full-stack café discovery and review platform that allows users to discover cafés, share their experiences, and explore recommendations from fellow café lovers.
+A full-stack cafe discovery and review platform that allows users to discover cafes, share their experiences, and explore recommendations.
 
 ## Repository Structure
 
@@ -42,30 +42,30 @@ A full-stack café discovery and review platform that allows users to discover c
 
 ## Features
 
-### Café Discovery
+### Cafe Discovery
 
-- Browse existing café listings.
-- Search for cafés by name or city.
-- Discover cafés internationally using Geoapify's Places and Geocoding APIs.
-- Search for cafés within a 25 km radius of the specified city.
-- Add new cafés when logged in.
-- Manually add cafés that are unavailable through Geoapify.
-- Check for existing café listings to reduce duplicate entries.
-- View individual café pages, including location information and user reviews.
-- Explore a curated selection of my personal favourite cafés on the homepage.
+- Browse existing cafe listings.
+- Search for cafes by name or city.
+- Discover cafes internationally using Geoapify's Places and Geocoding APIs.
+- Search for cafes within a 25 km radius of the specified city.
+- Add new cafes when logged in.
+- Manually add cafes that are unavailable through Geoapify.
+- Check for existing cafe listings to reduce duplicate entries.
+- View individual cafe pages, including location information and user reviews.
+- Explore a curated selection of my personal favourite cafes on the homepage.
 
 ### User Authentication
 
 - Register, log in, and log out using an email address and password.
 - Hash passwords using Argon2.
 - Maintain authenticated sessions using PostgreSQL-backed session storage.
-- Restrict café additions and review submissions to authenticated users.
+- Restrict cafe additions and review submissions to authenticated users.
 - Verify review ownership before allowing users to delete reviews.
 
-### Café Reviews
+### Cafe Reviews
 
-- Publish written reviews and rate cafés from 1–10 in increments of 0.5.
-- Record the date of a café visit and display the review publication date.
+- Publish written reviews and rate cafes from 1–10 in increments of 0.5.
+- Record the date of a cafe visit and display the review publication date.
 - Display the username of each review author.
 - Automatically refresh the review list after publishing a review.
 - Delete personal reviews without refreshing the page.
@@ -91,7 +91,7 @@ A full-stack café discovery and review platform that allows users to discover c
 - Converted 11 homepage hero images from PNG to WebP, reducing their combined file size by approximately 85%, from 15.6 MB to 2.3 MB.
 - Implemented concurrent image preloading using `Promise.all()` and `async/await`.
 - Added a synchronized fade-in transition to create a smoother homepage loading experience while preserving individual image hover effects.
-- Implemented debounced café searches and request cancellation to reduce unnecessary API requests and prevent outdated search results.
+- Implemented debounced cafe searches and request cancellation to reduce unnecessary API requests and prevent outdated search results.
 
 ### Security
 
@@ -100,7 +100,7 @@ A full-stack café discovery and review platform that allows users to discover c
 - Authentication and ownership verification for protected operations.
 - Parameterized SQL queries.
 - HTTP security headers using Helmet.
-- Rate limiting for authentication and café search endpoints.
+- Rate limiting for authentication and cafe search endpoints.
 - Server-side input validation and file upload restrictions.
 - Environment variables for sensitive credentials.
 
@@ -303,8 +303,8 @@ Backend testing was conducted using curl and PostgreSQL queries.
 
 Key activities included:
 
-- Testing café retrieval and location-based search across multiple cities.
-- Testing manual café additions and duplicate café handling.
+- Testing cafe retrieval and location-based search across multiple cities.
+- Testing manual cafe additions and duplicate cafe handling.
 - Verifying user authentication and protected operations.
 - Testing valid and invalid review submissions, including rating validation.
 - Checking review retrieval and review photo uploads.
@@ -312,18 +312,18 @@ Key activities included:
 - Testing review deletion and authentication requirements.
 - Checking database relationships and associated photo deletion.
 - Verifying HTTP response codes and error messages.
-- Verifying production café search behaviour.
+- Verifying production cafe search behaviour.
 
 Example endpoints:
 
 | Method | Endpoint                  | Description                     |
 | ------ | ------------------------- | ------------------------------- |
-| GET    | `/api/cafes`              | Retrieve all cafés              |
-| GET    | `/api/cafes/search`       | Search for cafés using Geoapify |
-| GET    | `/api/cafes/:id`          | Retrieve an individual café     |
-| POST   | `/api/cafes`              | Add a café from Geoapify        |
-| POST   | `/api/cafes/manual`       | Manually add a café             |
-| GET    | `/api/cafes/:id/reviews`  | Retrieve reviews for a café     |
+| GET    | `/api/cafes`              | Retrieve all cafes              |
+| GET    | `/api/cafes/search`       | Search for cafes using Geoapify |
+| GET    | `/api/cafes/:id`          | Retrieve an individual cafe     |
+| POST   | `/api/cafes`              | Add a cafe from Geoapify        |
+| POST   | `/api/cafes/manual`       | Manually add a cafe             |
+| GET    | `/api/cafes/:id/reviews`  | Retrieve reviews for a cafe     |
 | POST   | `/api/reviews`            | Publish a review                |
 | POST   | `/api/reviews/:id/photos` | Upload review photos            |
 | PATCH  | `/api/reviews/:id`        | Update a review                 |
@@ -333,7 +333,7 @@ Example endpoints:
 | POST   | `/api/auth/logout`        | End a user session              |
 | GET    | `/api/auth/me`            | Retrieve authentication status  |
 
-Example café search request:
+Example cafe search request:
 
 ```bash
 curl -i "http://localhost:3000/api/cafes/search?q=Starbucks&city=Toronto"
@@ -354,9 +354,9 @@ Example review submission body (requires an authenticated session):
 
 What was tested:
 
-- Café search by name and city.
-- Navigation between the homepage and café detail pages.
-- Adding cafés through Geoapify and manual entry.
+- Cafe search by name and city.
+- Navigation between the homepage and cafe detail pages.
+- Adding cafes through Geoapify and manual entry.
 - Authentication and conditional rendering.
 - Opening and closing the review submission form.
 - Publishing and deleting personal reviews.
@@ -381,7 +381,7 @@ npm run build
 
 ## Approach
 
-Let's Get Coffee was inspired by my lengthy list of favourite cafés in my Notes app and my desire to share my love for cafés with others. To me, it's not just about the coffee, but the experience. I wanted to create a platform that encourages people to explore cafés in their communities and connect through shared experiences.
+Let's Get Coffee was inspired by my lengthy list of favourite cafes in my Notes app and my desire to share my love for cafes with others. To me, it's not just about the coffee, but the experience. I wanted to create a platform that encourages people to explore cafes in their communities and connect through shared experiences.
 
 The project was also built to strengthen my understanding of full-stack software engineering, particularly frontend development, RESTful API design, relational databases, authentication, third-party API integrations, performance optimization, deployment, and error handling.
 
@@ -389,15 +389,15 @@ Key elements of the approach:
 
 ### Modular Architecture
 
-The application separates the React frontend and Express backend into dedicated directories. The frontend uses modular components, including café cards, review cards, search, and review submission forms, to keep the code organized and maintainable.
+The application separates the React frontend and Express backend into dedicated directories. The frontend uses modular components, including cafe cards, review cards, search, and review submission forms, to keep the code organized and maintainable.
 
 ### RESTful API Design
 
-The backend provides RESTful endpoints for retrieving and adding cafés, managing user authentication, publishing and deleting reviews, and uploading review photos.
+The backend provides RESTful endpoints for retrieving and adding cafes, managing user authentication, publishing and deleting reviews, and uploading review photos.
 
 ### Relational Data Handling
 
-PostgreSQL stores users, cafés, reviews, review photos, and sessions. Relational data models associate reviews with their authors and cafés, and uploaded photos with their corresponding reviews.
+PostgreSQL stores users, cafes, reviews, review photos, and sessions. Relational data models associate reviews with their authors and cafes, and uploaded photos with their corresponding reviews.
 
 Foreign key relationships and database constraints help maintain data integrity.
 
@@ -409,21 +409,15 @@ Input validation, parameterized SQL queries, rate limiting, and HTTP security he
 
 ### Third-Party API Integration
 
-Geoapify supports location-based café discovery through geocoding and place searches. Cloudinary handles the storage and delivery of uploaded review photos.
+Geoapify supports location-based cafe discovery through geocoding and place searches. Cloudinary handles the storage and delivery of uploaded review photos.
 
-A manual café submission feature was introduced to accommodate cafés that are missing from Geoapify's database.
+A manual cafe submission feature was introduced to accommodate cafes that are missing from Geoapify's database.
 
 ### Performance Optimization
 
 The homepage contains a collage of individually positioned images. Initially, these images were large PNG files that loaded at different times, resulting in a disjointed loading experience.
 
 Converting these images to WebP reduced their combined file size by approximately 85%.
-
-| Metric              | Before  | After  |
-| ------------------- | ------- | ------ |
-| Image format        | PNG     | WebP   |
-| Combined file size  | 15.6 MB | 2.3 MB |
-| File size reduction | —       | 85%    |
 
 Concurrent image preloading using `Promise.all()` and `async/await`, along with a synchronized fade-in transition, was also implemented to create a smoother loading experience.
 
@@ -452,9 +446,9 @@ Loading, error, and success messages provide feedback throughout core user inter
 ### Limited Search and Filtering
 
 - Advanced filtering and sorting are not yet implemented.
-- Café searches can be affected by accented characters.
+- Cafe searches can be affected by accented characters.
 - Ambiguous city names may return unintended locations.
-- Geoapify may not contain every café or recently opened location.
+- Geoapify may not contain every cafe or recently opened location.
 
 ### Limited User Profile Features
 
@@ -477,9 +471,9 @@ Loading, error, and success messages provide feedback throughout core user inter
 ## Future Improvements
 
 - [ ] Implement city autocomplete to allow users to select a specific city, province/state, and country.
-- [ ] Implement accent-insensitive café searching.
-- [ ] Make café cards consistent in height across the Explore Cafés page.
+- [ ] Implement accent-insensitive cafe searching.
+- [ ] Make cafe cards consistent in height across the Explore Cafes page.
 - [ ] Introduce dedicated user profile pages and personal review histories.
 - [ ] Allow users to edit their published reviews through the interface.
-- [ ] Introduce advanced café filtering and sorting.
+- [ ] Introduce advanced cafe filtering and sorting.
 - [ ] Implement automated frontend and backend testing.
