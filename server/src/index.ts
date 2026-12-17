@@ -187,6 +187,13 @@ app.get("/api/cafes/search", searchLimiter, async (req, res) => {
 
     const { lat, lon } = geoData.features[0].properties;
 
+    console.log("Search location:", {
+      city: cleanCity,
+      lat,
+      lon,
+      formatted: geoData.features[0].properties.formatted,
+    });
+
     if (
       typeof lat !== "number" ||
       typeof lon !== "number" ||
@@ -250,6 +257,11 @@ app.get("/api/cafes/search", searchLimiter, async (req, res) => {
         cafe.placeId.trim().length > 0,
     );
 
+    console.log("Search results:", {
+      searchTerm,
+      rawResults: features.length,
+      validResults: validCafes.length,
+    });
     return res.status(200).json(validCafes);
   } catch (error) {
     console.error("Geoapify search failed:", error);
