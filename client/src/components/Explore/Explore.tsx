@@ -71,7 +71,7 @@ function Explore() {
         {matchedFavourites.map((cafe) => (
           <div className="explore__card" key={cafe.id}>
             <div className="explore__card-content">
-              <span className="explore__card-label"> COFFEE DIARY</span>
+              <span className="explore__card-label">EXPLORE</span>
 
               <h3 className="explore__card-title">{cafe.name}</h3>
 
