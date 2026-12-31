@@ -23,6 +23,7 @@ function Footer() {
             >
               LinkedIn
             </a>
+            <a href="mailto:zuyaabro@gmail.com">Email</a>
           </div>
         </div>
       </div>
